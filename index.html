@@ -1,0 +1,3268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusFlow — Month-Wise Money Planner</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Cash-Flow Runway -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Plus Jakarta Sans & Inter Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tone.js for subtle tactile UI sound feedback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        alabaster: '#FFFDFB',
+                        sand: '#FFF3F4',
+                        stonewarm: '#F3DCE0',
+                        espresso: {
+                            950: '#1D0614',
+                            900: '#2B0B1E',
+                            800: '#44132F',
+                            700: '#5E1B40',
+                            500: '#7D5A68',
+                            400: '#A68392',
+                            300: '#D4B6C3',
+                            200: '#ECD6DF',
+                        },
+                        terracotta: {
+                            50: '#FFF1F4',
+                            100: '#FFE4EA',
+                            200: '#FECDD6',
+                            300: '#FDA4B6',
+                            400: '#FB7185',
+                            500: '#E11D48',
+                            600: '#BE123C',
+                            700: '#9F1239',
+                        },
+                        ochre: {
+                            50: '#FFFBEB',
+                            100: '#FEF3C7',
+                            200: '#FDE68A',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        },
+                        sage: {
+                            50: '#ECFDF5',
+                            100: '#D1FAE5',
+                            200: '#A7F3D0',
+                            400: '#34D399',
+                            500: '#059669',
+                            600: '#047857',
+                            700: '#065F46',
+                        }
+                    },
+                    boxShadow: {
+                        'warm-sm': '0 2px 10px -2px rgba(43, 11, 30, 0.06), 0 1px 4px -1px rgba(225, 29, 72, 0.06)',
+                        'warm-md': '0 12px 28px -6px rgba(43, 11, 30, 0.12), 0 4px 12px -3px rgba(225, 29, 72, 0.09)',
+                        'warm-lg': '0 22px 40px -10px rgba(29, 6, 20, 0.32)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(155deg, #FFFDFB 0%, #FFF5F5 48%, #FFF3E8 100%);
+            background-attachment: fixed;
+            color: #2B0B1E;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            line-height: 1.6;
+        }
+        /* Layered Shaded Surface Utilities (Blush-Pearl & Deep Velvet Ruby-Magenta) */
+        .shaded-surface {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 246, 245, 0.90) 65%, rgba(255, 244, 235, 0.92) 100%);
+        }
+        .shaded-twilight {
+            background: linear-gradient(145deg, #2B0B1E 0%, #44132F 55%, #5E1B40 100%);
+        }
+        .shaded-aurora-btn {
+            background: linear-gradient(135deg, #E11D48 0%, #F43F5E 52%, #F59E0B 100%);
+        }
+        .shaded-aurora-btn:hover {
+            background: linear-gradient(135deg, #BE123C 0%, #E11D48 52%, #D97706 100%);
+        }
+        .shaded-mint-bar {
+            background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+        }
+        .shaded-sunset-bar {
+            background: linear-gradient(135deg, #E11D48 0%, #F43F5E 52%, #F59E0B 100%);
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Custom Shaded Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(125, 90, 104, 0.28);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(125, 90, 104, 0.48);
+        }
+        /* Sunset Rose & Marigold Gold Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: linear-gradient(90deg, #F8DFE4 0%, #FDE6D2 100%);
+            height: 0.45rem;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background: linear-gradient(135deg, #E11D48 0%, #F59E0B 100%);
+            height: 1.15rem;
+            width: 1.15rem;
+            border-radius: 9999px;
+            border: 2.5px solid #FFFFFF;
+            box-shadow: 0 3px 10px rgba(225, 29, 72, 0.42);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
+        }
+        .typing-dot {
+            animation: pulse-subtle 1.2s infinite ease-in-out;
+        }
+        @keyframes slideInItem {
+            0% { opacity: 0; transform: translateY(-10px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .tx-enter {
+            animation: slideInItem 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .interactive-chip {
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+        }
+        .interactive-chip:hover {
+            transform: translateY(-1px);
+        }
+        .interactive-chip:active {
+            transform: scale(0.96);
+        }
+        /* Sculpted Studio Shape & Timeline Track */
+        .studio-sculpt {
+            border-radius: 38px 18px 38px 18px;
+        }
+        .timeline-rail {
+            position: relative;
+        }
+        .timeline-rail::before {
+            content: '';
+            position: absolute;
+            top: 22px;
+            bottom: 22px;
+            left: 22px;
+            width: 2px;
+            background: linear-gradient(180deg, rgba(225, 29, 72, 0.35) 0%, rgba(245, 158, 11, 0.28) 65%, rgba(243, 220, 224, 0.25) 100%);
+            border-radius: 9999px;
+        }
+        html,
+        body {
+            overflow-x: hidden;
+        }
+        @media (max-width: 639px) {
+            header > div {
+                min-height: 64px;
+                height: auto !important;
+                padding-top: 10px;
+                padding-bottom: 10px;
+            }
+            main,
+            #velocity-banner-container {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+            .tx-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .tx-actions {
+                width: 100%;
+                justify-content: space-between;
+                padding-left: 52px;
+            }
+            #fixed-bill-form {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            #fixed-bill-form .sm\:col-span-6,
+            #fixed-bill-form .sm\:col-span-4,
+            #fixed-bill-form .sm\:col-span-2 {
+                grid-column: span 1;
+            }
+            #chat-messages {
+                padding: 14px;
+            }
+            #chat-messages > div > div:last-child {
+                max-width: calc(100% - 44px);
+            }
+            #bank-sync-modal > div {
+                max-height: calc(100vh - 24px);
+                padding: 20px;
+            }
+            .sync-tabs {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .sync-tabs button {
+                width: 100%;
+                min-width: 0;
+                white-space: normal;
+                font-size: 10px;
+                padding-left: 6px;
+                padding-right: 6px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-alabaster text-espresso-900 min-h-screen flex flex-col antialiased selection:bg-terracotta-500/20 selection:text-terracotta-700">
+
+    <!-- Top Navigation Header (Blends seamlessly into the Curved Velvet Ruby-Magenta Banner) -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-[#2B0B1E]/95 text-alabaster border-b border-espresso-800/80">
+        <div class="w-full max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-14 h-[76px] flex items-center justify-between gap-4">
+            <!-- Logo & Brand -->
+            <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                <div class="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-[#E11D48]/35 to-[#F59E0B]/35 flex items-center justify-center text-alabaster relative overflow-hidden border border-amber-400/35">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-ochre-500 relative z-10"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2.5">
+                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white truncate">
+                            CampusFlow <span class="bg-gradient-to-r from-[#FB7185] via-[#F43F5E] to-[#F59E0B] bg-clip-text text-transparent">AI</span>
+                        </h1>
+                        <span id="mode-indicator-pill" class="hidden md:inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold bg-espresso-800 text-ochre-500 border border-espresso-700">
+                            Simple
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls: Simple vs More Details, Add from SMS, Currency, Sound, Reset -->
+            <div class="flex items-center justify-end gap-2 sm:gap-3 min-w-0 shrink-0">
+                <!-- Global View Mode Switcher -->
+                <div class="flex items-center bg-espresso-950/90 p-1 rounded-full border border-espresso-700/80" role="group" aria-label="View Detail Level">
+                    <button id="btn-mode-simple" onclick="setDetailMode('simple')"
+                        class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shaded-aurora-btn text-white shadow-warm-sm">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i>
+                        <span>Simple</span>
+                    </button>
+                    <button id="btn-mode-deep" onclick="setDetailMode('deep')"
+                        class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all text-espresso-300 hover:text-white">
+                        <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+                        <span>More Details</span>
+                    </button>
+                </div>
+
+                <!-- Quick Paste Bank SMS / Import Button -->
+                <button onclick="openBankSyncModal('import')" id="header-sync-btn"
+                    title="Paste bank SMS to add expenses"
+                    class="flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold bg-sage-500/20 hover:bg-sage-500/30 text-sage-400 border border-sage-400/35 transition-all">
+                    <span class="relative flex h-2 w-2">
+                        <span id="sync-status-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sage-400 opacity-75"></span>
+                        <span id="sync-status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-sage-400"></span>
+                    </span>
+                    <span id="header-sync-label" class="hidden lg:inline">Add from SMS</span>
+                    <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <!-- Currency Switcher -->
+                <div class="flex items-center gap-0.5 bg-espresso-950/90 p-1 rounded-full border border-espresso-700/80">
+                    <button id="btn-inr" onclick="setCurrency('INR')" class="px-3 py-1 rounded-full text-xs font-bold transition-all shaded-aurora-btn text-white shadow-warm-sm">
+                        ₹
+                    </button>
+                    <button id="btn-usd" onclick="setCurrency('USD')" class="px-3 py-1 rounded-full text-xs font-bold transition-all text-espresso-300 hover:text-white">
+                        $
+                    </button>
+                </div>
+
+                <!-- Sound Feedback Toggle -->
+                <button id="btn-sound-toggle" onclick="toggleSoundEffects()" title="Toggle subtle UI click sounds"
+                    class="flex items-center justify-center p-2.5 rounded-full text-xs font-semibold bg-espresso-800/80 hover:bg-espresso-700 text-alabaster border border-espresso-700 transition-all">
+                    <i data-lucide="volume-2" id="sound-icon" class="w-3.5 h-3.5 text-sage-400"></i>
+                </button>
+
+                <!-- Reset Demo Data -->
+                <button onclick="resetDemoData()" title="Reset to Sample Monthly Budget" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-espresso-800/80 hover:bg-espresso-700 text-alabaster border border-espresso-700 transition-all">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-terracotta-400"></i>
+                    <span class="hidden xl:inline">Reset</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 1. TOP CURVED VELVET RUBY-MAGENTA HERO BANNER (Airy, Decluttered Focal Anchor) -->
+    <section class="ocean-hero shaded-velvet relative shaded-twilight text-alabaster pt-8 sm:pt-12 pb-20 sm:pb-24 overflow-hidden">
+        <!-- Subtle Ambient Horizon Glows -->
+        <div class="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-terracotta-500/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-16 right-1/4 w-96 h-96 rounded-full bg-ochre-500/15 blur-3xl"></div>
+
+        <div class="w-full max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
+            <!-- Top Hero Header Row with Clean Spacing -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-7 mb-7 border-b border-espresso-700/60">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-ochre-500"></span>
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-espresso-200">Month-Wise Money Planner</span>
+                </div>
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-espresso-950/85 text-alabaster text-xs font-extrabold border border-amber-400/30 shadow-warm-sm">
+                    <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-ochre-500"></i>
+                    <span id="hero-pacing-badge">Day 15 of 30</span>
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+
+                <!-- LEFT: Large Circular SVG Ring Gauge ("Left to Spend") -->
+                <div class="lg:col-span-4 flex items-center gap-7 sm:gap-8">
+                    <div onclick="toggleWhatIfDrawer()" title="Click to test a 'Can I Afford This?' purchase"
+                        class="relative w-36 h-36 sm:w-40 sm:h-40 shrink-0 cursor-pointer group flex items-center justify-center">
+                        <svg class="w-full h-full -rotate-90 drop-shadow-md" viewBox="0 0 120 120">
+                            <defs>
+                                <linearGradient id="horizonRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FB7185" />
+                                    <stop offset="52%" stop-color="#F43F5E" />
+                                    <stop offset="100%" stop-color="#F59E0B" />
+                                </linearGradient>
+                            </defs>
+                            <circle cx="60" cy="60" r="50" fill="rgba(29,6,20,0.48)" stroke="rgba(255,255,255,0.14)" stroke-width="8.5"></circle>
+                            <circle id="hero-left-ring" cx="60" cy="60" r="50" fill="none" stroke="url(#horizonRingGrad)" stroke-width="8.5" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="155" class="transition-all duration-500"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3.5">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-espresso-300">Left</span>
+                            <h2 id="kpi-remaining-budget" class="text-2xl sm:text-[27px] font-extrabold text-white tabular-nums leading-tight mt-0.5 group-hover:scale-105 transition-transform">₹5,030</h2>
+                            <span class="text-[10px] font-semibold text-ochre-500 mt-1">Tap to test</span>
+                        </div>
+                    </div>
+
+                    <div class="min-w-0 space-y-3.5">
+                        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-espresso-800/90 border border-amber-400/25 text-[11px] font-bold text-ochre-500">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Safe Daily Allowance
+                        </div>
+                        <p id="kpi-remaining-sub" class="text-sm text-espresso-200 leading-relaxed flex items-start gap-2.5">
+                            <span class="inline-block w-2 h-2 rounded-full bg-sage-400 shrink-0 mt-2"></span>
+                            <span><strong>₹314/day</strong> left for the remaining 16 days</span>
+                        </p>
+                        <button type="button" onclick="toggleWhatIfDrawer()"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs font-bold border border-white/15 transition-all">
+                            <i data-lucide="calculator" class="w-3.5 h-3.5 text-ochre-500"></i>
+                            Test a Purchase
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CENTER: Interactive Month Progress Horizon Track & Runway Outlook -->
+                <div class="lg:col-span-5 lg:border-x lg:border-espresso-700/70 lg:px-12 space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-espresso-400">Money Will Last Till</p>
+                            <div class="flex flex-wrap items-baseline gap-3">
+                                <h2 id="kpi-runway" class="text-3xl sm:text-4xl font-extrabold text-sage-400 tabular-nums">Day 29.6</h2>
+                                <span id="kpi-runway-sub" class="text-xs sm:text-sm text-espresso-300 font-semibold">On track to last till the 30th</span>
+                            </div>
+                        </div>
+
+                        <!-- In-Depth Daily Allowance Pill -->
+                        <div id="kpi-card-daily" class="hidden px-4 py-2.5 rounded-2xl bg-espresso-950/80 border border-espresso-700/80 text-right space-y-0.5">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-espresso-400 block">Planned Daily Cap</span>
+                            <span id="kpi-daily-allowance" class="text-sm font-extrabold text-sage-400 tabular-nums">₹340</span>
+                            <span id="kpi-daily-sub" class="block text-[10px] text-espresso-400">You spend ~₹345/day on average</span>
+                        </div>
+                    </div>
+
+                    <!-- Horizontal Month Timeline Track (Day 1 -> Today -> Day 30) -->
+                    <div class="pt-2">
+                        <div class="relative h-3.5 rounded-full bg-espresso-950/90 border border-espresso-700/80 overflow-visible">
+                            <div id="horizon-day-fill" class="h-full rounded-full bg-gradient-to-r from-terracotta-400 via-terracotta-500 to-ochre-500 transition-all duration-300" style="width: 50%"></div>
+                            <!-- Glowing Sunset Marker for Today -->
+                            <div id="horizon-day-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full shaded-aurora-btn border-2 border-white shadow-warm-md transition-all duration-300" style="left: 50%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-semibold text-espresso-400 mt-3">
+                            <span>Day 1</span>
+                            <span id="horizon-today-label" class="text-ochre-500 font-bold">Today: Day 15</span>
+                            <span>Day 30</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Integrated Spent So Far Flow Summary -->
+                <div onclick="document.getElementById('exp-amount').focus()" title="Click to log a new expense"
+                    class="lg:col-span-3 cursor-pointer group space-y-4">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-espresso-400">Spent So Far</p>
+                            <h2 id="kpi-current-spend" class="text-3xl sm:text-4xl font-extrabold text-white tabular-nums group-hover:text-ochre-500 transition-colors">₹5,170</h2>
+                        </div>
+                        <div id="kpi-spend-icon-wrap" class="relative w-13 h-13 rounded-full bg-espresso-950/80 text-ochre-500 flex items-center justify-center shrink-0">
+                            <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
+                                <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="3.5"></circle>
+                                <circle id="kpi-spend-ring" cx="22" cy="22" r="18" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="55" class="transition-all duration-300"></circle>
+                            </svg>
+                            <i data-lucide="wallet" class="w-4 h-4 absolute"></i>
+                        </div>
+                    </div>
+
+                    <div class="w-full bg-espresso-950/90 rounded-full h-2.5 overflow-hidden border border-espresso-700/70">
+                        <div id="kpi-spend-bar" class="shaded-mint-bar h-2.5 rounded-full transition-all duration-300" style="width: 51%"></div>
+                    </div>
+                    <p id="kpi-spend-status" class="text-xs text-sage-400 font-semibold leading-relaxed">
+                        51% of ₹10,200 monthly budget used
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Smooth Organic SVG Wave Bottom Edge -->
+        <svg class="absolute bottom-0 left-0 w-full h-10 sm:h-12 text-[#FFFDFB] pointer-events-none" viewBox="0 0 1440 60" preserveAspectRatio="none">
+            <path fill="currentColor" d="M0,24 C360,64 720,-8 1080,28 C1260,46 1380,38 1440,30 L1440,60 L0,60 Z"></path>
+        </svg>
+    </section>
+
+    <!-- Dynamic Velocity Alert Banner (Friendly & Clear) -->
+    <div id="velocity-banner-container" class="w-full max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-14 pt-3">
+        <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Main Content Workspace with Generous Breathing Room -->
+    <main class="w-full max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-14 pb-28 flex-grow space-y-10">
+
+        <!-- 2. MONTHLY BUDGET RIBBON (Positioned Strictly Below the Curved Hero Banner) -->
+        <section id="monthly-plan-shell" class="mt-6 sm:mt-8 relative z-10 shaded-surface rounded-[32px] p-6 sm:p-8 border border-stonewarm shadow-warm-md transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4 min-w-0">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-espresso-700">Your Monthly Budget</span>
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full shaded-twilight text-alabaster text-xs font-extrabold shadow-warm-sm shrink-0">
+                        <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-ochre-500"></i>
+                        <span id="month-pacing-badge">Day 15 of 30</span>
+                    </span>
+                    <p id="plan-compact-summary" class="text-xs sm:text-sm font-semibold text-espresso-800 tabular-nums">
+                        ₹22,000 allowance • ₹8,500 bills • ₹3,300 saved (15%)
+                    </p>
+                </div>
+
+                <button type="button" onclick="togglePlanDrawer()" id="btn-toggle-plan"
+                    class="inline-flex items-center gap-2 px-4.5 py-2 rounded-full text-xs font-bold bg-white hover:bg-sand text-espresso-900 border border-stonewarm shadow-warm-sm transition-colors shrink-0">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-terracotta-500"></i>
+                    <span id="label-toggle-plan">Edit Budget</span>
+                </button>
+            </div>
+
+            <!-- Collapsible Full Monthly Configurator Drawer -->
+            <div id="monthly-plan-drawer" class="hidden mt-6 pt-6 border-t border-dashed border-stonewarm space-y-7">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs sm:text-sm text-espresso-500">Enter your monthly allowance, savings goal, and fixed bills.</p>
+                </div>
+
+                <!-- Top Inputs Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-espresso-700 mb-2 pl-2">
+                            Monthly Allowance
+                        </label>
+                        <div class="relative">
+                            <span class="currency-symbol absolute left-4 top-1/2 -translate-y-1/2 text-espresso-500 text-sm font-bold">₹</span>
+                            <input type="number" id="input-monthly-income" value="22000" min="0" step="500" oninput="recalculateAll()"
+                                class="w-full pl-9 pr-4 py-3 rounded-full bg-alabaster border border-stonewarm text-sm font-bold text-espresso-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-terracotta-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-espresso-700 mb-2 pl-2">
+                            Cash You Have (Outside Bank)
+                        </label>
+                        <div class="relative">
+                            <span class="currency-symbol absolute left-4 top-1/2 -translate-y-1/2 text-espresso-500 text-sm font-bold">₹</span>
+                            <input type="number" id="input-starting-cash" value="2500" min="0" step="100" oninput="recalculateAll()"
+                                class="w-full pl-9 pr-4 py-3 rounded-full bg-alabaster border border-stonewarm text-sm font-bold text-espresso-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-terracotta-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-espresso-700 mb-2 pl-2">
+                            Monthly Savings Goal (<span id="label-buffer" class="text-terracotta-600 font-bold">15</span>% • <span id="label-savings-amount" class="text-sage-600 font-bold tabular-nums">₹3,300</span>)
+                        </label>
+                        <div class="flex items-center h-[48px] px-5 rounded-full bg-alabaster border border-stonewarm">
+                            <input type="range" id="input-buffer" value="15" min="0" max="40" step="5" oninput="recalculateAll()" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Day of the Month Slider -->
+                <div class="p-5 sm:p-6 rounded-[26px] bg-gradient-to-r from-sand/85 to-[#FFF1E6]/85 border border-stonewarm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-bold text-espresso-800">
+                            Today's Date: <span id="label-current-day" class="text-terracotta-600 font-extrabold">Day 15</span> of 30
+                        </span>
+                        <span id="label-days-remaining" class="text-xs font-semibold text-espresso-600">
+                            16 days left this month
+                        </span>
+                    </div>
+                    <input type="range" id="input-current-day" value="15" min="1" max="30" oninput="recalculateAll()" class="w-full my-1.5">
+                    <div class="flex justify-between text-[11px] font-medium text-espresso-500 mt-2">
+                        <span>Day 1 • Start of Month</span>
+                        <span>Day 15 • Mid-Month</span>
+                        <span>Day 30 • Month End</span>
+                    </div>
+                </div>
+
+                <!-- Fixed Monthly Obligations List -->
+                <div>
+                    <div class="flex items-center justify-between mb-3.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-espresso-500">
+                            Fixed Monthly Bills (<span id="label-fixed-monthly" class="text-espresso-900 tabular-nums">₹8,500</span>/mo)
+                        </span>
+                        <button type="button" onclick="toggleFixedForm()" class="text-xs font-bold text-terracotta-600 hover:text-terracotta-700 flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add Bill
+                        </button>
+                    </div>
+
+                    <!-- Collapsible Add Fixed Bill Form -->
+                    <div id="fixed-bill-form" class="hidden grid-cols-1 sm:grid-cols-12 gap-3.5 mb-4 p-4 rounded-[22px] bg-sand/70 border border-stonewarm">
+                        <div class="sm:col-span-6">
+                            <input type="text" id="new-fixed-name" placeholder="e.g., Gym or Laundry Plan"
+                                class="w-full px-4 py-2.5 rounded-full bg-white border border-stonewarm text-xs font-medium text-espresso-900 focus:outline-none focus:ring-2 focus:ring-terracotta-500">
+                        </div>
+                        <div class="sm:col-span-4 relative">
+                            <span class="currency-symbol absolute left-3.5 top-1/2 -translate-y-1/2 text-espresso-500 text-xs font-bold">₹</span>
+                            <input type="number" id="new-fixed-amount" min="1" step="any" placeholder="Monthly"
+                                class="w-full pl-8 pr-3.5 py-2.5 rounded-full bg-white border border-stonewarm text-xs font-bold text-espresso-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-terracotta-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="button" onclick="addFixedObligation()" class="w-full h-full py-2.5 px-4 rounded-full bg-espresso-900 hover:bg-espresso-800 text-alabaster text-xs font-bold transition-colors">
+                                Save
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Rendered Fixed Obligations Pills -->
+                    <div id="fixed-obligations-list" class="flex flex-wrap gap-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive "Can I Afford This?" Live Simulator Bar -->
+        <section id="whatif-simulator-panel" class="hidden shaded-surface rounded-[32px] p-6 sm:p-8 border border-terracotta-500/35 shadow-warm-md transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3.5">
+                    <span class="w-10 h-10 rounded-full bg-gradient-to-br from-[#FFE4EA] to-[#FEF3C7] text-terracotta-600 flex items-center justify-center">
+                        <i data-lucide="calculator" class="w-4 h-4"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base font-extrabold text-espresso-900">Instant "Can I Afford This?" Simulator</h3>
+                        <p class="text-xs text-espresso-500 mt-0.5">Drag the slider to preview how a purchase affects your daily limit</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleWhatIfDrawer(false)" class="p-2.5 rounded-full bg-sand hover:bg-stonewarm text-espresso-700 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-gradient-to-r from-sand/85 to-[#FFF1E6]/85 p-5 sm:p-6 rounded-[26px] border border-stonewarm">
+                <div class="md:col-span-6 space-y-3">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="text-espresso-700">Simulated Purchase Amount:</span>
+                        <span id="whatif-amount-label" class="text-lg font-extrabold text-terracotta-600 tabular-nums">₹1,500</span>
+                    </div>
+                    <input type="range" id="whatif-slider" min="100" max="8000" step="100" value="1500" oninput="updateWhatIfPreview()" class="w-full">
+                    <div class="flex justify-between text-[11px] font-semibold text-espresso-500">
+                        <span id="whatif-min-label">₹100</span>
+                        <span id="whatif-mid-label">₹4,000</span>
+                        <span id="whatif-max-label">₹8,000</span>
+                    </div>
+                </div>
+
+                <div class="md:col-span-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-[22px] bg-white/95 border border-stonewarm">
+                    <div class="space-y-1.5">
+                        <span id="whatif-verdict-badge" class="inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-extrabold bg-sage-50 text-sage-600 border border-sage-200">
+                            Comfortable Fit
+                        </span>
+                        <p id="whatif-impact-text" class="text-xs sm:text-sm font-bold text-espresso-900 tabular-nums">
+                            Daily limit adjusts from ₹314/day → ₹221/day
+                        </p>
+                    </div>
+                    <button type="button" onclick="logSimulatedPurchase()"
+                        class="px-5 py-2.5 rounded-full shaded-aurora-btn text-white text-xs font-bold shadow-warm-sm whitespace-nowrap transition-all">
+                        Log This Spend
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TWO-ZONE WORKSPACE: OPEN TIMELINE STREAM (LEFT) + TABBED INTERACTIVE STUDIO (RIGHT) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start">
+
+            <!-- LEFT ZONE: OPEN TIMELINE STREAM (Airy & Uncluttered) -->
+            <div class="lg:col-span-7 space-y-7">
+                <!-- Section Header Directly on Canvas -->
+                <div class="flex flex-wrap items-center justify-between gap-3.5">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-10 h-10 rounded-full shaded-twilight text-ochre-500 flex items-center justify-center shadow-warm-sm shrink-0">
+                            <i data-lucide="receipt" class="w-4 h-4"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-lg font-extrabold text-espresso-900">Spending Timeline</h3>
+                            <p class="text-xs text-espresso-500 mt-0.5">Log what you buy or split a bill with friends</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span id="category-top-culprit" class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-terracotta-600 border border-terracotta-200/80 shadow-warm-sm tabular-nums">
+                            Top: Food & Coffee
+                        </span>
+                        <button type="button" onclick="toggleReceiptDetails()" id="btn-toggle-receipts"
+                            class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-sand hover:bg-stonewarm text-espresso-700 border border-stonewarm transition-colors">
+                            Show more details
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Spacious Two-Row Quick-Add Card -->
+                <form onsubmit="handleAddExpense(event)" id="quick-expense-form"
+                    class="p-6 sm:p-7 rounded-[28px] shaded-surface border border-stonewarm shadow-warm-md space-y-4">
+                    <!-- Row 1: Amount + Description -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                        <div class="sm:col-span-4 relative">
+                            <span class="currency-symbol absolute left-4 top-1/2 -translate-y-1/2 text-espresso-500 text-sm font-bold">₹</span>
+                            <input type="number" id="exp-amount" required min="1" step="any" placeholder="Amount"
+                                class="w-full pl-9 pr-4 py-3 rounded-full bg-alabaster border border-stonewarm/80 text-sm font-bold text-espresso-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-terracotta-500 focus:bg-white transition-all">
+                        </div>
+                        <div id="exp-desc-wrap" class="sm:col-span-8">
+                            <input type="text" id="exp-desc" required placeholder="What did you buy? (e.g., Chai, Auto, Lunch)"
+                                class="w-full px-4 py-3 rounded-full bg-alabaster border border-stonewarm/80 text-sm font-medium text-espresso-900 focus:outline-none focus:ring-2 focus:ring-terracotta-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Payment Method, Category, Optional App Selector, Add Button -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+                        <div id="exp-pay-wrap" class="sm:col-span-4">
+                            <select id="exp-pay-method" aria-label="Payment method" class="w-full px-4 py-3 rounded-full bg-alabaster border border-stonewarm/80 text-xs font-bold text-espresso-800 focus:outline-none focus:ring-2 focus:ring-terracotta-500">
+                                <option value="Bank">Bank (UPI / Card)</option>
+                                <option value="Cash">Cash Wallet</option>
+                            </select>
+                        </div>
+                        <div id="exp-cat-wrap" class="sm:col-span-5">
+                            <select id="exp-category" class="w-full px-4 py-3 rounded-full bg-alabaster border border-stonewarm/80 text-xs font-semibold text-espresso-800 focus:outline-none focus:ring-2 focus:ring-terracotta-500">
+                                <option value="Food & Coffee">Food & Coffee</option>
+                                <option value="Late-Night Delivery">Late-Night Delivery</option>
+                                <option value="Social & Outings">Social & Outings</option>
+                                <option value="Books & Essentials">Books & Essentials</option>
+                                <option value="Split Bills">Split Bills</option>
+                            </select>
+                        </div>
+                        <!-- App Dropdown (Shown in More Details mode) -->
+                        <div id="exp-app-wrap" class="hidden sm:col-span-3">
+                            <select id="exp-app" class="w-full px-3.5 py-3 rounded-full bg-alabaster border border-stonewarm/80 text-xs font-bold text-espresso-800 focus:outline-none focus:ring-2 focus:ring-terracotta-500">
+                                <option value="Auto">Auto-Detect App</option>
+                                <option value="Swiggy">Swiggy</option>
+                                <option value="Zomato">Zomato</option>
+                                <option value="Amazon">Amazon</option>
+                                <option value="Zepto">Zepto</option>
+                                <option value="Uber">Uber</option>
+                                <option value="Campus / Local">Campus / Local</option>
+                            </select>
+                        </div>
+                        <div id="exp-submit-wrap" class="sm:col-span-3">
+                            <button type="submit" class="w-full py-3 px-4 rounded-full shaded-aurora-btn text-white text-xs font-bold shadow-warm-sm transition-all flex items-center justify-center gap-1.5">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add Spend
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- One-Tap Campus Quick-Log Chips -->
+                <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                    <span class="text-xs font-bold text-espresso-500 mr-1.5 flex items-center gap-1.5">
+                        <i data-lucide="zap" class="w-3.5 h-3.5 text-terracotta-500"></i> 1-Tap Log:
+                    </span>
+                    <div id="one-tap-expense-chips" class="flex flex-wrap gap-2.5">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Instant Search & Category Filter Bar -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3.5 pt-1">
+                    <div class="relative flex-grow sm:max-w-xs">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-espresso-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="tx-search-input" oninput="setSearchQuery(this.value)" placeholder="Search expenses..."
+                            class="w-full pl-10 pr-8 py-2.5 rounded-full bg-white/90 border border-stonewarm text-xs font-medium text-espresso-900 focus:outline-none focus:ring-2 focus:ring-terracotta-500 focus:bg-white">
+                        <button type="button" id="tx-search-clear" onclick="clearSearchQuery()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-espresso-400 hover:text-espresso-800">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div id="category-filter-pills" class="flex items-center gap-2.5 overflow-x-auto pb-1 sm:pb-0">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Active App Filter Banner -->
+                <div id="active-filter-strip" class="hidden px-4 py-3 rounded-full bg-espresso-900 text-alabaster text-xs flex items-center justify-between">
+                    <span>Showing payments from <strong id="active-filter-name" class="text-terracotta-400">Swiggy</strong></span>
+                    <button type="button" onclick="setAppFilter(null)" class="text-xs font-bold underline text-alabaster hover:text-terracotta-300">Show All</button>
+                </div>
+
+                <!-- Category Mini-Breakdown Pills (Shown when "Show more details" is active) -->
+                <div id="category-breakdown" class="hidden grid-cols-2 sm:grid-cols-5 gap-3">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Open Vertical Chronological Timeline Stream (Spacious Rows) -->
+                <div id="transactions-list" class="timeline-rail max-h-[560px] overflow-y-auto pr-2.5 space-y-4">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- RIGHT ZONE: TABBED INTERACTIVE STUDIO (One Unified Sculpted Shape with Generous Padding) -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="shaded-surface studio-sculpt p-6 sm:p-8 border border-stonewarm shadow-warm-md">
+
+                    <!-- 3 Studio Pill Tabs at the Top -->
+                    <div class="grid grid-cols-3 gap-2.5 p-1.5 rounded-full bg-gradient-to-r from-sand to-[#FFF1E6] border border-stonewarm mb-8" role="tablist">
+                        <button type="button" id="studio-tab-btn-cash" onclick="switchStudioTab('cash')"
+                            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-extrabold transition-all shaded-twilight text-alabaster shadow-warm-sm">
+                            <i data-lucide="banknote" class="w-3.5 h-3.5 text-ochre-500 shrink-0"></i>
+                            <span class="truncate">Cash Wallet</span>
+                        </button>
+                        <button type="button" id="studio-tab-btn-insights" onclick="switchStudioTab('insights')"
+                            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-bold transition-all text-espresso-600 hover:text-espresso-900">
+                            <i data-lucide="trending-down" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="truncate">Graph & Apps</span>
+                        </button>
+                        <button type="button" id="studio-tab-btn-sync" onclick="switchStudioTab('sync')"
+                            class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-bold transition-all text-espresso-600 hover:text-espresso-900">
+                            <i data-lucide="radio" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="truncate">Auto-Sync</span>
+                        </button>
+                    </div>
+
+                    <!-- STUDIO TAB 1: PHYSICAL CASH WALLET -->
+                    <div id="studio-panel-cash" class="space-y-7">
+                        <div class="flex flex-wrap items-center justify-between gap-3.5 pb-5 border-b border-dashed border-stonewarm">
+                            <div>
+                                <h3 class="text-base font-extrabold text-espresso-900">Cash in Hand</h3>
+                                <p class="text-xs text-espresso-500 mt-1">Physical cash pocket & daily cash spend</p>
+                            </div>
+                            <div class="flex items-center gap-2 bg-alabaster px-4 py-2 rounded-full border border-stonewarm">
+                                <label for="card-starting-cash" class="text-[11px] font-bold text-espresso-600 whitespace-nowrap">Cash Held:</label>
+                                <div class="relative w-24">
+                                    <span class="currency-symbol absolute left-2.5 top-1/2 -translate-y-1/2 text-espresso-500 text-xs font-bold">₹</span>
+                                    <input type="number" id="card-starting-cash" value="2500" min="0" step="100" oninput="syncCashInput(this.value)"
+                                        class="w-full pl-6 pr-2 py-1 rounded-full bg-white border border-stonewarm text-xs font-extrabold text-espresso-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-sage-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Open Sculpted Wallet Strip & Circular Coin Medallions -->
+                        <div class="grid grid-cols-3 gap-4 items-center py-1">
+                            <div class="p-4.5 rounded-[24px] shaded-twilight text-alabaster shadow-warm-sm border border-amber-400/25 text-center">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-espresso-400">Cash Left</p>
+                                <p id="cash-in-hand-value" class="text-base sm:text-lg font-extrabold text-white mt-1.5 tabular-nums">₹1,380</p>
+                            </div>
+                            <div class="aspect-square max-h-[96px] mx-auto w-full rounded-full bg-gradient-to-br from-white to-[#FFF1F4]/90 border-2 border-terracotta-200/70 flex flex-col items-center justify-center p-3 text-center shadow-warm-sm">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-espresso-500">Spent</p>
+                                <p id="cash-spent-value" class="text-sm sm:text-base font-extrabold text-terracotta-600 mt-1 tabular-nums">₹1,120</p>
+                            </div>
+                            <div class="aspect-square max-h-[96px] mx-auto w-full rounded-full bg-gradient-to-br from-white to-[#ECFDF5]/90 border-2 border-sage-200/70 flex flex-col items-center justify-center p-3 text-center shadow-warm-sm">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-espresso-500">Total</p>
+                                <p id="cash-starting-value" class="text-sm sm:text-base font-extrabold text-espresso-900 mt-1 tabular-nums">₹2,500</p>
+                            </div>
+                        </div>
+
+                        <!-- Wallet Progress Bar -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs font-semibold text-espresso-600">
+                                <span>Cash Remaining</span>
+                                <span id="cash-remaining-pct" class="tabular-nums font-bold text-sage-600">55% left</span>
+                            </div>
+                            <div class="w-full bg-sand rounded-full h-2.5 overflow-hidden">
+                                <div id="cash-wallet-bar" class="shaded-mint-bar h-2.5 rounded-full transition-all duration-300" style="width: 55%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Where Cash Was Spent Breakdown -->
+                        <div class="pt-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-espresso-500">Where Your Cash Went</p>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="quickLogCash(30, 'Chai & Snacks', 'Food & Coffee')"
+                                        class="interactive-chip px-3.5 py-1.5 rounded-full bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 text-[11px] font-bold tabular-nums">
+                                        +₹30 Chai
+                                    </button>
+                                    <button type="button" onclick="quickLogCash(60, 'Auto Rickshaw', 'Social & Outings')"
+                                        class="interactive-chip px-3.5 py-1.5 rounded-full bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 text-[11px] font-bold tabular-nums">
+                                        +₹60 Auto
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="cash-spend-breakdown" class="space-y-3">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STUDIO TAB 2: RUNWAY GRAPH & TOP APPS -->
+                    <div id="studio-panel-insights" class="hidden space-y-8">
+                        <!-- Spending Trajectory Graph -->
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-espresso-900 flex items-center gap-2.5">
+                                        <span class="w-8 h-8 rounded-full bg-sage-50 text-sage-600 flex items-center justify-center">
+                                            <i data-lucide="trending-down" class="w-3.5 h-3.5"></i>
+                                        </span>
+                                        Spending Graph (Day 1–30)
+                                    </h3>
+                                </div>
+                                <button type="button" onclick="toggleSectionDrawer('chart')" id="btn-toggle-chart"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-sand hover:bg-stonewarm text-espresso-800 border border-stonewarm transition-colors">
+                                    <span id="label-toggle-chart">Hide Graph</span>
+                                    <i data-lucide="chevron-down" id="icon-toggle-chart" class="w-3 h-3 transition-transform" style="transform: rotate(180deg);"></i>
+                                </button>
+                            </div>
+
+                            <div id="drawer-chart" class="mt-2">
+                                <div class="flex items-center justify-end gap-5 text-[11px] font-semibold mb-3.5">
+                                    <span class="flex items-center gap-1.5 text-sage-600">
+                                        <span class="w-3 h-0.5 border-t-2 border-dashed border-sage-500"></span> Ideal Pace
+                                    </span>
+                                    <span class="flex items-center gap-1.5 text-terracotta-600">
+                                        <span class="w-3 h-0.5 bg-terracotta-500"></span> Your Pace
+                                    </span>
+                                </div>
+                                <div class="relative w-full h-64">
+                                    <canvas id="runwayChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-dashed border-stonewarm"></div>
+
+                        <!-- Top Apps & Stores Leaderboard -->
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+                                <h3 class="text-sm font-extrabold text-espresso-900 flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-full bg-terracotta-50 text-terracotta-600 flex items-center justify-center">
+                                        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                                    </span>
+                                    Top Apps & Stores
+                                </h3>
+                                <div class="flex items-center gap-2">
+                                    <button id="clear-app-filter-btn" onclick="setAppFilter(null)" class="hidden px-3 py-1 rounded-full text-[10px] font-bold bg-espresso-900 text-alabaster hover:bg-espresso-800 transition-colors">
+                                        Clear ×
+                                    </button>
+                                    <span id="top-app-badge" class="text-[11px] font-bold px-3 py-1 rounded-full bg-ochre-50 text-ochre-600 border border-ochre-500/25 tabular-nums">
+                                        Top: Swiggy
+                                    </span>
+                                    <button type="button" onclick="toggleSectionDrawer('apps')" id="btn-toggle-apps"
+                                        class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-sand hover:bg-stonewarm text-espresso-800 border border-stonewarm transition-colors">
+                                        <span id="label-toggle-apps">Hide</span>
+                                        <i data-lucide="chevron-down" id="icon-toggle-apps" class="w-3 h-3 transition-transform" style="transform: rotate(180deg);"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="drawer-apps">
+                                <div id="app-leaderboard" class="space-y-3.5">
+                                    <!-- Rendered dynamically -->
+                                </div>
+
+                                <!-- Technical AI Raw Narration Decoder Sandbox (Only shown in More Details Mode) -->
+                                <div id="deep-narration-sandbox" class="hidden mt-6 p-5 rounded-[22px] bg-sand/75 border border-stonewarm">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-espresso-700 flex items-center gap-1.5">
+                                            <i data-lucide="cpu" class="w-3.5 h-3.5 text-terracotta-500"></i>
+                                            Bank Statement Decoder
+                                        </span>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            <button type="button" onclick="fillSampleNarration('UPI/432901/BUNDL TECHNOLOGIES PVT LTD/paytmqr', 380)" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white hover:bg-terracotta-50 text-espresso-700 border border-stonewarm transition-colors">
+                                                Bundl Tech
+                                            </button>
+                                            <button type="button" onclick="fillSampleNarration('POS/ASSPL*AMAZON PAY INVOICE #402-9182', 640)" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white hover:bg-terracotta-50 text-espresso-700 border border-stonewarm transition-colors">
+                                                ASSPL*Amazon
+                                            </button>
+                                            <button type="button" onclick="fillSampleNarration('UPI/433104/KIRANAKART TECHNOLOGIES/ybl', 260)" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white hover:bg-terracotta-50 text-espresso-700 border border-stonewarm transition-colors">
+                                                Kiranakart
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <form onsubmit="handleCustomNarrationParse(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                        <div class="sm:col-span-7">
+                                            <input type="text" id="raw-narration-input" required placeholder="Paste raw bank UPI string..."
+                                                class="w-full px-3.5 py-2.5 rounded-full bg-white border border-stonewarm text-xs font-mono text-espresso-900 focus:outline-none focus:ring-2 focus:ring-terracotta-500">
+                                        </div>
+                                        <div class="sm:col-span-3 relative">
+                                            <span class="currency-symbol absolute left-3 top-1/2 -translate-y-1/2 text-espresso-500 text-xs font-bold">₹</span>
+                                            <input type="number" id="raw-narration-amount" required min="1" step="any" placeholder="Amt"
+                                                class="w-full pl-6.5 pr-2.5 py-2.5 rounded-full bg-white border border-stonewarm text-xs font-bold text-espresso-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-terracotta-500">
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <button type="submit" class="w-full h-full py-2.5 px-3 rounded-full bg-espresso-900 hover:bg-espresso-800 text-alabaster text-xs font-bold transition-colors flex items-center justify-center gap-1">
+                                                <i data-lucide="wand-2" class="w-3 h-3 text-terracotta-400"></i> Go
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STUDIO TAB 3: AUTO-SYNC & ALERTS -->
+                    <div id="studio-panel-sync" class="hidden space-y-6">
+                        <div class="flex items-center justify-between gap-3.5 pb-5 border-b border-dashed border-stonewarm">
+                            <div>
+                                <h3 class="text-base font-extrabold text-espresso-900">SMS Importer & Auto-Sync</h3>
+                                <p class="text-xs text-espresso-500 mt-1">Import bank messages or test live payment triggers</p>
+                            </div>
+                            <button type="button" onclick="openBankSyncModal('import')"
+                                class="px-4.5 py-2 rounded-full shaded-aurora-btn text-white text-xs font-bold shadow-warm-sm">
+                                Paste SMS
+                            </button>
+                        </div>
+
+                        <!-- Embedded Velvet Ruby-Magenta Automation Console -->
+                        <div id="deep-automation-panel" class="p-6 sm:p-7 rounded-[26px] shaded-twilight text-alabaster border border-amber-400/25 shadow-warm-sm space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-espresso-700/70">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-9 h-9 rounded-full bg-gradient-to-br from-[#E11D48]/30 to-[#F59E0B]/30 text-ochre-500 flex items-center justify-center">
+                                        <i data-lucide="smartphone" class="w-4 h-4"></i>
+                                    </span>
+                                    <div>
+                                        <p class="text-xs font-extrabold text-white flex items-center gap-2">
+                                            Payment Signal Simulator
+                                            <span id="stream-live-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-500/25 text-sage-400 border border-sage-500/30 animate-pulse">
+                                                LIVE STREAM
+                                            </span>
+                                        </p>
+                                        <p id="sync-last-timestamp" class="text-[11px] text-espresso-300 mt-0.5">Simulate app notifications + bank SMS fusion</p>
+                                    </div>
+                                </div>
+                                <button onclick="openBankSyncModal('auto')" class="text-[11px] font-bold text-ochre-500 hover:text-terracotta-400 underline underline-offset-2">
+                                    Webhook Setup
+                                </button>
+                            </div>
+
+                            <!-- Live On-Device Notification + Bank SMS Fusion Preview Box -->
+                            <div id="os-fusion-feed" class="hidden p-4 rounded-[18px] bg-espresso-950/90 border border-espresso-700/80 text-[11px] space-y-2.5">
+                                <div class="flex items-center justify-between text-espresso-400">
+                                    <span class="font-bold uppercase tracking-wider text-[10px] text-terracotta-400 flex items-center gap-1">
+                                        <i data-lucide="cpu" class="w-3 h-3"></i> Matched Payment Signals
+                                    </span>
+                                    <span id="fusion-latency-badge" class="text-[10px] text-sage-400 font-mono">Matched in 1.2s</span>
+                                </div>
+                                <div id="fusion-signals-content" class="grid grid-cols-1 gap-2.5">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button onclick="simulateAndroidAutoFusion()" id="btn-auto-fusion"
+                                    class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full shaded-aurora-btn text-white text-xs font-bold shadow-sm transition-all">
+                                    <i data-lucide="bell-ring" id="fusion-bell-icon" class="w-3.5 h-3.5"></i>
+                                    Simulate App Push + Bank SMS
+                                </button>
+
+                                <button onclick="openBankSyncModal('import')"
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-espresso-800 hover:bg-espresso-700 text-alabaster border border-espresso-700 text-xs font-bold transition-all">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-ochre-500"></i>
+                                    Paste Bank SMS
+                                </button>
+
+                                <button onclick="toggleAutoStream()" id="btn-auto-stream"
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-espresso-800 hover:bg-espresso-700 text-alabaster border border-espresso-700 text-xs font-bold transition-all">
+                                    <i data-lucide="radio" class="w-3.5 h-3.5 text-sage-400"></i>
+                                    <span id="auto-stream-label">Auto-Stream: Off</span>
+                                </button>
+
+                                <button onclick="simulateFriendSplitRefund()"
+                                    class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-sage-500/20 hover:bg-sage-500/30 text-sage-400 border border-sage-500/30 text-xs font-bold transition-all">
+                                    <i data-lucide="split" class="w-3.5 h-3.5"></i>
+                                    Simulate Friend Split Refund
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Gentle Prompt in Simple Mode -->
+                <div id="simple-mode-footer-cta" class="flex items-center justify-between px-6 py-3.5 rounded-full bg-sand/80 border border-stonewarm">
+                    <p class="text-xs text-espresso-700 truncate">Want daily averages & raw SMS decoders?</p>
+                    <button type="button" onclick="setDetailMode('deep')" class="text-xs font-bold text-terracotta-600 hover:text-terracotta-700 whitespace-nowrap ml-2">
+                        More Details →
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Floating Bottom-Right AI Coach Widget (Compact Pill + Expandable Popover Card) -->
+    <div id="floating-ai-coach-root" class="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+        <!-- Expanded Popover Chat Card -->
+        <div id="ai-coach-popover" class="hidden mb-3 w-[calc(100vw-2.5rem)] sm:w-[400px] h-[520px] max-h-[80vh] shaded-twilight text-alabaster rounded-[22px] border border-amber-400/25 shadow-warm-lg flex flex-col overflow-hidden transition-all duration-200 origin-bottom-right">
+            
+            <!-- Coach Header -->
+            <div class="p-4 border-b border-espresso-700/70 bg-gradient-to-r from-[#1D0614] via-[#2B0B1E] to-[#44132F] flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="relative shrink-0">
+                        <div class="w-9 h-9 rounded-xl shaded-aurora-btn flex items-center justify-center text-white shadow-md">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-sage-400 border-2 border-espresso-900"></span>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-extrabold text-sm text-white tracking-tight truncate">CampusFlow Money Helper</h3>
+                        <p class="text-[11px] text-espresso-300 truncate">Ask simple questions about your budget</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-500/20 text-sage-400 border border-sage-500/30">
+                        Private
+                    </span>
+                    <button type="button" onclick="toggleAiCoachPopover(false)" title="Minimize Coach" aria-label="Minimize AI Coach"
+                        class="p-1.5 rounded-xl bg-espresso-800/80 hover:bg-espresso-700 text-espresso-300 hover:text-white border border-espresso-700 transition-colors">
+                        <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Ledger Context Pill Strip -->
+            <div class="px-4 py-2 bg-espresso-950/70 border-b border-espresso-800 flex items-center justify-between text-[11px] text-espresso-400 shrink-0">
+                <span>Live Plan: <strong id="ai-context-summary" class="text-alabaster tabular-nums">Day 15/30 • ₹5,030 left</strong></span>
+                <span class="flex items-center gap-1 text-terracotta-400 font-medium"><i data-lucide="lock" class="w-3 h-3"></i> On-Device</span>
+            </div>
+
+            <!-- Chat Messages Feed -->
+            <div id="chat-messages" class="flex-grow p-4 overflow-y-auto space-y-3.5">
+                <!-- Initial Welcome Message -->
+                <div class="flex items-start gap-2.5">
+                    <div class="w-7 h-7 rounded-xl bg-terracotta-500/20 text-terracotta-400 border border-terracotta-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="bg-espresso-800/90 border border-espresso-700/70 rounded-2xl rounded-tl-none p-3.5 text-xs sm:text-sm leading-relaxed text-alabaster/95 max-w-[88%]">
+                        <p>Hi! I'm your <strong class="text-white">CampusFlow Coach</strong>. I track your monthly budget and daily safe-to-spend limit so you finish the month stress-free.</p>
+                        <p class="mt-2 text-xs text-espresso-400">This month, <strong class="text-terracotta-400">Food & Coffee</strong> and <strong class="text-terracotta-400">Late-Night Delivery</strong> are your biggest expenses. Tap a question below or ask me anything!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick-Ask Prompt Chips -->
+            <div class="px-3.5 pt-2.5 pb-2 border-t border-espresso-800 bg-espresso-950/40 shrink-0">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-espresso-400 mb-1.5">Ask a quick question:</p>
+                <div id="quick-chips" class="flex flex-wrap gap-1.5">
+                    <!-- Populated dynamically with currency-aware prompts -->
+                </div>
+            </div>
+
+            <!-- Chat Input Box -->
+            <form onsubmit="handleChatSubmit(event)" class="p-3 border-t border-espresso-700/70 bg-espresso-950/70 shrink-0">
+                <div class="flex items-center gap-2">
+                    <input type="text" id="chat-input" placeholder="e.g., Will my money last till the 30th?"
+                        class="flex-grow px-3.5 py-2.5 rounded-xl bg-espresso-800/90 border border-espresso-700 text-xs sm:text-sm text-white placeholder-espresso-400 focus:outline-none focus:ring-2 focus:ring-terracotta-500">
+                    <button type="submit" id="chat-send-btn" class="p-2.5 rounded-xl shaded-aurora-btn text-white shadow-md transition-all shrink-0">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Compact Floating Icon Trigger Button -->
+        <button type="button" id="ai-coach-pill-btn" onclick="toggleAiCoachPopover()"
+            title="Ask CampusFlow Coach" aria-label="Ask CampusFlow Coach"
+            class="group relative flex items-center justify-center w-14 h-14 rounded-full shaded-twilight text-alabaster border border-orange-400/30 shadow-warm-lg transition-all hover:scale-105 active:scale-95">
+            <span class="flex items-center justify-center w-10 h-10 rounded-full shaded-aurora-btn text-white shadow-sm">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </span>
+            <span class="animate-ping absolute top-1 right-1 inline-flex h-3 w-3 rounded-full bg-sage-400 opacity-75"></span>
+            <span class="absolute top-1.5 right-1.5 inline-flex rounded-full h-2.5 w-2.5 bg-sage-400 border-2 border-espresso-900"></span>
+        </button>
+    </div>
+
+    <!-- Bank & UPI Sync Configuration + Real SMS/Email Importer Modal -->
+    <div id="bank-sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso-950/75 backdrop-blur-sm">
+        <div class="shaded-surface border border-stonewarm rounded-[24px] max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-warm-lg relative">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl shaded-twilight text-ochre-500 border border-orange-400/25 flex items-center justify-center">
+                        <i data-lucide="landmark" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-espresso-900">Import Bank SMS & Receipts</h3>
+                        <p class="text-xs text-espresso-500">Paste bank messages or configure automatic sync</p>
+                    </div>
+                </div>
+                <button onclick="closeBankSyncModal()" class="p-1.5 rounded-xl bg-sand hover:bg-stonewarm text-espresso-700 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Modal Navigation Tabs -->
+            <div class="sync-tabs flex gap-1.5 p-1 rounded-xl bg-sand border border-stonewarm mb-4">
+                <button type="button" id="tab-btn-import" onclick="switchSyncTab('import')" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-espresso-900 text-alabaster transition-all">
+                    1. Paste Bank SMS
+                </button>
+                <button type="button" id="tab-btn-auto" onclick="switchSyncTab('auto')" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold text-espresso-600 hover:text-espresso-900 transition-all">
+                    2. Auto-Sync Setup
+                </button>
+                <button type="button" id="tab-btn-feeds" onclick="switchSyncTab('feeds')" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold text-espresso-600 hover:text-espresso-900 transition-all">
+                    3. Accounts & Rules
+                </button>
+            </div>
+
+            <!-- TAB 1: Instant Bulk SMS & Order Receipt Importer -->
+            <div id="sync-tab-import" class="space-y-3 mb-4">
+                <div class="p-3.5 rounded-2xl bg-white border border-stonewarm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold text-espresso-900">Paste Bank or Payment App SMS</span>
+                        <button type="button" onclick="fillSampleSmsBatch()" class="text-[11px] font-bold text-terracotta-600 hover:underline">
+                            Fill Sample SMS
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-espresso-500 mb-2">Paste one payment SMS per line. Account numbers and UPI IDs are automatically stripped for privacy.</p>
+                    <textarea id="bulk-sms-input" rows="4" placeholder="Example:&#10;SBI UPI: Rs.340.00 debited to BUNDL TECHNOLOGIES on 15-Dec. Ref 429184&#10;HDFC Bank: Rs.540.00 spent on Card xx4912 at ASSPL*AMAZON PAY INDIA"
+                        class="w-full p-3 rounded-xl bg-alabaster border border-stonewarm text-xs font-mono text-espresso-900 focus:outline-none focus:ring-2 focus:ring-terracotta-500"></textarea>
+                    <button type="button" onclick="handleBulkSmsImport()"
+                        class="mt-2.5 w-full py-2.5 px-4 rounded-xl shaded-aurora-btn text-white text-xs font-bold shadow-warm-sm transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Add Payments to This Month
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: Zero-Tap Gmail Apps Script & Android MacroDroid Setup -->
+            <div id="sync-tab-auto" class="hidden space-y-3 mb-4">
+                <div class="p-3.5 rounded-2xl bg-espresso-900 text-alabaster border border-espresso-800">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-extrabold text-terracotta-400">Option A: Read Gmail Receipts Automatically</span>
+                        <button type="button" onclick="copySetupSnippet('gas')" class="px-2.5 py-1 rounded-lg bg-espresso-800 hover:bg-espresso-700 text-[11px] font-bold text-white flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i> Copy Script
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-espresso-400 mb-2">Paste at <strong>script.google.com</strong> with a 5-min trigger to forward Swiggy, Zomato, Amazon, Zepto & Uber invoices automatically.</p>
+                    <pre id="snippet-gas" class="p-2.5 rounded-xl bg-espresso-950 text-[10px] font-mono text-sage-400 overflow-x-auto">function syncReceiptsToCampusFlow() {
+  const threads = GmailApp.search('from:(swiggy.in OR zomato.com OR amazon.in OR zeptonow.com OR uber.com) newer_than:1d');
+  threads.forEach(t => {
+    const msg = t.getMessages().pop();
+    const m = msg.getPlainBody().match(/(?:Rs\.?|₹|INR)\s*([0-9,]+(?:\.\d{1,2})?)/i);
+    if (m) UrlFetchApp.fetch('http://localhost:8787/api/webhooks/email-receipt', {
+      method: 'post', contentType: 'application/json',
+      payload: JSON.stringify({ from: msg.getFrom(), subject: msg.getSubject(), amount: parseFloat(m[1].replace(/,/g,'')) })
+    });
+  });
+}</pre>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-white border border-stonewarm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-extrabold text-espresso-900">Option B: Android Notification Webhook</span>
+                        <button type="button" onclick="copySetupSnippet('macrodroid')" class="px-2.5 py-1 rounded-lg bg-sand hover:bg-stonewarm text-[11px] font-bold text-espresso-900 flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i> Copy JSON
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-espresso-500 mb-2">Forward payment notifications directly to your local CampusFlow webhook:</p>
+                    <pre id="snippet-macrodroid" class="p-2.5 rounded-xl bg-sand text-[10px] font-mono text-espresso-800 overflow-x-auto">{"packageName": "{not_app_package}", "notificationText": "{not_title}: {not_text}", "bankSmsText": "{sms_body}"}</pre>
+                </div>
+
+                <!-- Live Backend Webhook Bridge -->
+                <div class="p-3.5 rounded-2xl bg-espresso-900 text-alabaster border border-espresso-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-terracotta-400 flex items-center gap-1.5">
+                            <i data-lucide="server" class="w-3.5 h-3.5"></i> Local Webhook Bridge
+                        </span>
+                        <span id="backend-bridge-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-espresso-800 text-espresso-400">
+                            Not Connected
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="backend-url-input" value="http://localhost:8787" placeholder="http://localhost:8787"
+                            class="flex-grow px-3 py-1.5 rounded-xl bg-espresso-800 border border-espresso-700 text-xs font-mono text-white focus:outline-none focus:ring-1 focus:ring-terracotta-500">
+                        <button type="button" onclick="connectLiveBackendServer()"
+                            class="px-3 py-1.5 rounded-xl shaded-aurora-btn text-white text-xs font-bold transition-colors shrink-0">
+                            Connect
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Linked Accounts & Privacy Rules -->
+            <div id="sync-tab-feeds" class="hidden space-y-4 mb-4">
+                <div class="space-y-2.5">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-espresso-500">Payment Accounts</p>
+
+                    <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-stonewarm cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-xl bg-terracotta-50 text-terracotta-600 flex items-center justify-center font-extrabold text-xs">UPI</div>
+                            <div>
+                                <p id="modal-feed1-title" class="text-xs font-extrabold text-espresso-900">SBI Student Savings + GPay UPI</p>
+                                <p id="modal-feed1-sub" class="text-[11px] text-espresso-500">Payment app purchases and friend refunds</p>
+                            </div>
+                        </div>
+                        <input type="checkbox" id="toggle-feed-upi" checked onchange="updateSyncConfig()" class="w-4 h-4 accent-[#E11D48] rounded">
+                    </label>
+
+                    <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-stonewarm cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-xl bg-ochre-50 text-ochre-600 flex items-center justify-center font-extrabold text-xs">CARD</div>
+                            <div>
+                                <p id="modal-feed2-title" class="text-xs font-extrabold text-espresso-900">HDFC Millennia Debit / Campus Card</p>
+                                <p id="modal-feed2-sub" class="text-[11px] text-espresso-500">Card purchases and regular subscriptions</p>
+                            </div>
+                        </div>
+                        <input type="checkbox" id="toggle-feed-card" checked onchange="updateSyncConfig()" class="w-4 h-4 accent-[#E11D48] rounded">
+                    </label>
+                </div>
+
+                <div class="space-y-2.5">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-espresso-500">Automatic Sorting Rules</p>
+
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-sand/70 border border-stonewarm cursor-pointer">
+                        <div>
+                            <p class="text-xs font-bold text-espresso-900">Auto-Categorize Merchants</p>
+                            <p class="text-[11px] text-espresso-500">Sort purchases into food, outings, and books automatically</p>
+                        </div>
+                        <input type="checkbox" id="toggle-auto-cat" checked onchange="updateSyncConfig()" class="w-4 h-4 accent-[#059669] rounded">
+                    </label>
+
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-sand/70 border border-stonewarm cursor-pointer">
+                        <div>
+                            <p class="text-xs font-bold text-espresso-900">Adjust Shared-Bill Splits</p>
+                            <p class="text-[11px] text-espresso-500">Subtract friend reimbursements from group bills</p>
+                        </div>
+                        <input type="checkbox" id="toggle-split-netting" checked onchange="updateSyncConfig()" class="w-4 h-4 accent-[#059669] rounded">
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-stonewarm">
+                <span class="text-[11px] text-espresso-500 flex items-center gap-1">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sage-500"></i> Stored locally • Account numbers stripped
+                </span>
+                <button onclick="closeBankSyncModal()" class="px-4 py-2 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-alabaster text-xs font-bold transition-colors">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Warm Toast Notification -->
+    <div id="toast-box" class="fixed bottom-20 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-espresso-900 text-alabaster px-4 py-3 rounded-2xl shadow-warm-lg border border-espresso-700 flex items-center gap-2.5 text-sm font-medium">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-sage-400"></i>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STATE MANAGEMENT & MONTHLY SAMPLE DATA
+        // ==========================================
+        const EXCHANGE_RATE = 84;
+        const DAYS_IN_MONTH = 30;
+        const STORAGE_KEY = 'campusflow_monthly_ledger_v1';
+
+        const defaultState = {
+            currency: 'INR',
+            detailMode: 'simple',
+            soundEnabled: true,
+            monthlyIncome: 22000,
+            startingCash: 2500,
+            currentDay: 15,
+            savingsPercent: 15,
+            selectedAppFilter: null,
+            selectedCategoryFilter: 'All',
+            searchQuery: '',
+            syncConfig: {
+                upiEnabled: true,
+                cardEnabled: true,
+                autoCategorize: true,
+                splitBillNetting: true
+            },
+            fixedObligations: [
+                { id: 'f1', name: 'Room / Hostel Rent', amount: 6500 },
+                { id: 'f2', name: 'Wi-Fi & Mobile Plan', amount: 800 },
+                { id: 'f3', name: 'Metro / Commute Pass', amount: 700 },
+                { id: 'f4', name: 'Music & Cloud Subs', amount: 500 }
+            ],
+            expenses: [
+                {
+                    id: 'e1',
+                    appBrand: 'Swiggy',
+                    paymentMethod: 'Bank',
+                    detectionMethod: 'UPI Parent Entity',
+                    desc: 'Swiggy Late-Night Biryani & Chai',
+                    rawMerchant: 'UPI/429102/BUNDL TECHNOLOGIES SWIGGY [PII-STRIPPED]',
+                    source: 'UPI Auto-Sync',
+                    amount: 920,
+                    category: 'Late-Night Delivery',
+                    day: 'Day 14'
+                },
+                {
+                    id: 'e2',
+                    appBrand: 'Zomato',
+                    paymentMethod: 'Bank',
+                    detectionMethod: 'UPI + Email Receipt',
+                    desc: 'Zomato Weekend Pizza Order',
+                    rawMerchant: 'UPI/428950/ETERNAL LTD ZOMATO [PII-STRIPPED]',
+                    source: 'UPI Auto-Sync',
+                    amount: 840,
+                    category: 'Late-Night Delivery',
+                    day: 'Day 12'
+                },
+                {
+                    id: 'e3',
+                    appBrand: 'Amazon',
+                    paymentMethod: 'Bank',
+                    detectionMethod: 'Invoice OCR Match',
+                    desc: 'Amazon Desk Lamp & Notebooks',
+                    rawMerchant: 'POS/ASSPL*AMAZON SELLER SERVICES',
+                    source: 'Card Webhook',
+                    amount: 1150,
+                    category: 'Books & Essentials',
+                    day: 'Day 10'
+                },
+                {
+                    id: 'e4',
+                    appBrand: 'Campus / Local',
+                    paymentMethod: 'Cash',
+                    detectionMethod: 'Cash Wallet',
+                    desc: 'Campus Canteen Chai & Samosa',
+                    rawMerchant: 'Cash Wallet',
+                    source: 'Cash',
+                    amount: 450,
+                    category: 'Food & Coffee',
+                    day: 'Day 9'
+                },
+                {
+                    id: 'e5',
+                    appBrand: 'Zepto',
+                    paymentMethod: 'Bank',
+                    detectionMethod: 'UPI Parent Entity',
+                    desc: 'Zepto Coffee & Morning Snacks',
+                    rawMerchant: 'UPI/428620/KIRANAKART TECH ZEPTO [PII-STRIPPED]',
+                    source: 'UPI Auto-Sync',
+                    amount: 680,
+                    category: 'Food & Coffee',
+                    day: 'Day 8'
+                },
+                {
+                    id: 'e6',
+                    appBrand: 'Campus / Local',
+                    paymentMethod: 'Cash',
+                    detectionMethod: 'Cash Wallet',
+                    desc: 'Auto Rickshaw & Xerox Printouts',
+                    rawMerchant: 'Cash Wallet',
+                    source: 'Cash',
+                    amount: 670,
+                    category: 'Books & Essentials',
+                    day: 'Day 7'
+                },
+                {
+                    id: 'e7',
+                    appBrand: 'Campus / Local',
+                    paymentMethod: 'Bank',
+                    detectionMethod: 'Split-Bill Netting',
+                    desc: 'Group Dinner with Friends (Split x4)',
+                    rawMerchant: 'UPI/428410/TRUFFLES HOSPITALITY [PII-STRIPPED]',
+                    source: 'Split-Netted',
+                    grossAmount: 2400,
+                    splitCount: 3,
+                    splitNote: 'Adjusted by ₹1,800 from 3 friend payments',
+                    amount: 600,
+                    category: 'Social & Outings',
+                    day: 'Day 6'
+                },
+                {
+                    id: 'e8',
+                    appBrand: 'Uber',
+                    paymentMethod: 'Bank',
+                    detectionMethod: 'Card POS Parser',
+                    desc: 'Uber Rides & Weekend Outing',
+                    rawMerchant: 'POS/UBER INDIA SYSTEMS PVT LTD',
+                    source: 'Card Webhook',
+                    amount: 540,
+                    category: 'Social & Outings',
+                    day: 'Day 4'
+                }
+            ]
+        };
+
+        function cloneDefaultState() {
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function normalizePaymentMethod(method) {
+            return method === 'Cash' ? 'Cash' : 'Bank';
+        }
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    const base = cloneDefaultState();
+                    const normalizedExpenses = Array.isArray(parsed.expenses)
+                        ? parsed.expenses.map(exp => ({
+                            ...exp,
+                            paymentMethod: normalizePaymentMethod(exp.paymentMethod)
+                        }))
+                        : base.expenses;
+                    return {
+                        ...base,
+                        ...parsed,
+                        expenses: normalizedExpenses,
+                        syncConfig: {
+                            ...base.syncConfig,
+                            ...(parsed.syncConfig || {})
+                        }
+                    };
+                }
+            } catch (e) {
+                console.warn('Could not load saved state:', e);
+            }
+            return cloneDefaultState();
+        }
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Could not save state:', e);
+            }
+        }
+
+        let appState = loadSavedState();
+        let uiDisclosure = {
+            planOpen: false,
+            chartOpen: true,
+            appsOpen: true,
+            receiptDetailsOpen: false,
+            activeStudioTab: 'cash'
+        };
+
+        function refreshIcons() {
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        // ==========================================
+        // 1A. STUDIO TAB SWITCHER & DISCLOSURE CONTROLLERS
+        // ==========================================
+        function switchStudioTab(tabName) {
+            uiDisclosure.activeStudioTab = tabName;
+            const tabs = ['cash', 'insights', 'sync'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`studio-panel-${t}`);
+                const btn = document.getElementById(`studio-tab-btn-${t}`);
+                if (panel) panel.classList.toggle('hidden', t !== tabName);
+                if (btn) {
+                    if (t === tabName) {
+                        btn.className = 'flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-extrabold transition-all shaded-twilight text-alabaster shadow-warm-sm';
+                    } else {
+                        btn.className = 'flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-bold transition-all text-espresso-600 hover:text-espresso-900';
+                    }
+                }
+            });
+
+            if (tabName === 'insights' && uiDisclosure.chartOpen) {
+                setTimeout(() => updateRunwayChart(calculateMetrics()), 40);
+            }
+            playUiTone('tap');
+            refreshIcons();
+        }
+
+        function setDetailMode(mode) {
+            const isDeep = mode === 'deep';
+            appState.detailMode = isDeep ? 'deep' : 'simple';
+            saveStateToStorage();
+
+            const btnSimple = document.getElementById('btn-mode-simple');
+            const btnDeep = document.getElementById('btn-mode-deep');
+            const modePill = document.getElementById('mode-indicator-pill');
+            const kpiDaily = document.getElementById('kpi-card-daily');
+            const deepSandbox = document.getElementById('deep-narration-sandbox');
+            const simpleCta = document.getElementById('simple-mode-footer-cta');
+            const expAppWrap = document.getElementById('exp-app-wrap');
+            const expCatWrap = document.getElementById('exp-cat-wrap');
+            const expPayWrap = document.getElementById('exp-pay-wrap');
+
+            if (isDeep) {
+                btnDeep.className = 'flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shaded-aurora-btn text-white shadow-warm-sm';
+                btnSimple.className = 'flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all text-espresso-300 hover:text-white';
+                if (modePill) modePill.textContent = 'More Details';
+                if (kpiDaily) kpiDaily.classList.remove('hidden');
+                if (deepSandbox) deepSandbox.classList.remove('hidden');
+                if (simpleCta) simpleCta.classList.add('hidden');
+                if (expAppWrap) expAppWrap.classList.remove('hidden');
+                if (expPayWrap) expPayWrap.className = 'sm:col-span-3';
+                if (expCatWrap) expCatWrap.className = 'sm:col-span-3';
+            } else {
+                btnSimple.className = 'flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shaded-aurora-btn text-white shadow-warm-sm';
+                btnDeep.className = 'flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all text-espresso-300 hover:text-white';
+                if (modePill) modePill.textContent = 'Simple';
+                if (kpiDaily) kpiDaily.classList.add('hidden');
+                if (deepSandbox) deepSandbox.classList.add('hidden');
+                if (simpleCta) simpleCta.classList.remove('hidden');
+                if (expAppWrap) expAppWrap.classList.add('hidden');
+                if (expPayWrap) expPayWrap.className = 'sm:col-span-4';
+                if (expCatWrap) expCatWrap.className = 'sm:col-span-5';
+            }
+
+            togglePlanDrawer(isDeep);
+            toggleSectionDrawer('chart', true);
+            toggleSectionDrawer('apps', true);
+            toggleReceiptDetails(isDeep);
+            recalculateAll(false);
+            refreshIcons();
+        }
+
+        function togglePlanDrawer(forceState) {
+            const drawer = document.getElementById('monthly-plan-drawer');
+            const label = document.getElementById('label-toggle-plan');
+            if (!drawer) return;
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+            uiDisclosure.planOpen = shouldOpen;
+            drawer.classList.toggle('hidden', !shouldOpen);
+            if (label) label.textContent = shouldOpen ? 'Hide Budget' : 'Edit Budget';
+        }
+
+        function toggleSectionDrawer(section, forceState) {
+            if (section === 'chart' && forceState === undefined) {
+                switchStudioTab('insights');
+            }
+            const drawer = document.getElementById(`drawer-${section}`);
+            const label = document.getElementById(`label-toggle-${section}`);
+            const icon = document.getElementById(`icon-toggle-${section}`);
+            if (!drawer) return;
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', !shouldOpen);
+            if (icon) icon.style.transform = shouldOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+
+            if (section === 'chart') {
+                uiDisclosure.chartOpen = shouldOpen;
+                if (label) label.textContent = shouldOpen ? 'Hide Graph' : 'Show Graph';
+                if (shouldOpen) updateRunwayChart(calculateMetrics());
+            } else if (section === 'apps') {
+                uiDisclosure.appsOpen = shouldOpen;
+                if (label) label.textContent = shouldOpen ? 'Hide' : 'Show';
+            }
+        }
+
+        function toggleReceiptDetails(forceState) {
+            const catBreakdown = document.getElementById('category-breakdown');
+            const btnLabel = document.getElementById('btn-toggle-receipts');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : !uiDisclosure.receiptDetailsOpen;
+            uiDisclosure.receiptDetailsOpen = shouldOpen;
+
+            if (catBreakdown) {
+                catBreakdown.classList.toggle('hidden', !shouldOpen);
+                catBreakdown.classList.toggle('grid', shouldOpen);
+            }
+            if (btnLabel) {
+                btnLabel.textContent = shouldOpen ? 'Hide details' : 'Show more details';
+            }
+            renderExpensesAndCategories(calculateMetrics());
+        }
+
+        let runwayChartInstance = null;
+        let autoStreamTimer = null;
+        const syncedBackendIds = new Set();
+        let syncCursor = 0;
+        let lastAddedExpenseId = null;
+
+        // ==========================================
+        // 1B. SUBTLE TACTILE SOUND ENGINE (TONE.JS)
+        // ==========================================
+        let uiSynth = null;
+        function playUiTone(type = 'tap') {
+            if (!appState.soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!uiSynth) {
+                    uiSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.005, decay: 0.06, sustain: 0, release: 0.05 }
+                    }).toDestination();
+                    uiSynth.volume.value = -18;
+                }
+                if (type === 'add') {
+                    uiSynth.triggerAttackRelease('G5', '32n');
+                } else if (type === 'delete') {
+                    uiSynth.triggerAttackRelease('C4', '32n');
+                } else {
+                    uiSynth.triggerAttackRelease('E5', '64n');
+                }
+            } catch (_) {
+                // Ignore audio context blocks before user gesture
+            }
+        }
+
+        function toggleSoundEffects() {
+            appState.soundEnabled = !appState.soundEnabled;
+            saveStateToStorage();
+            updateSoundIcon();
+            if (appState.soundEnabled) playUiTone('add');
+            showToast(appState.soundEnabled ? 'Subtle UI sounds enabled' : 'UI sounds muted');
+        }
+
+        function updateSoundIcon() {
+            const icon = document.getElementById('sound-icon');
+            if (!icon) return;
+            icon.setAttribute('data-lucide', appState.soundEnabled ? 'volume-2' : 'volume-x');
+            icon.className = appState.soundEnabled ? 'w-3.5 h-3.5 text-sage-400' : 'w-3.5 h-3.5 text-espresso-400';
+            refreshIcons();
+        }
+
+        // ==========================================
+        // 2. CURRENCY & FORMATTING HELPERS
+        // ==========================================
+        function formatMoney(amountINR) {
+            if (appState.currency === 'INR') {
+                return '₹' + Math.round(amountINR).toLocaleString('en-IN');
+            }
+            const usdVal = amountINR / EXCHANGE_RATE;
+            return '$' + usdVal.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        function toBaseINR(displayValue) {
+            return appState.currency === 'INR' ? displayValue : displayValue * EXCHANGE_RATE;
+        }
+
+        function fromBaseINR(inrValue) {
+            return appState.currency === 'INR' ? Math.round(inrValue) : Math.round(inrValue / EXCHANGE_RATE);
+        }
+
+        function setCurrency(newCurrency) {
+            if (appState.currency === newCurrency) return;
+            appState.currency = newCurrency;
+
+            const btnInr = document.getElementById('btn-inr');
+            const btnUsd = document.getElementById('btn-usd');
+            const activeClasses = ['shaded-aurora-btn', 'text-white', 'shadow-warm-sm'];
+            const inactiveClasses = ['text-espresso-300', 'hover:text-white'];
+
+            if (newCurrency === 'INR') {
+                btnInr.classList.add(...activeClasses);
+                btnInr.classList.remove(...inactiveClasses);
+                btnUsd.classList.remove(...activeClasses);
+                btnUsd.classList.add(...inactiveClasses);
+            } else {
+                btnUsd.classList.add(...activeClasses);
+                btnUsd.classList.remove(...inactiveClasses);
+                btnInr.classList.remove(...activeClasses);
+                btnInr.classList.add(...inactiveClasses);
+            }
+
+            document.querySelectorAll('.currency-symbol').forEach(el => {
+                el.textContent = newCurrency === 'INR' ? '₹' : '$';
+            });
+
+            document.getElementById('input-monthly-income').value = fromBaseINR(appState.monthlyIncome);
+            document.getElementById('input-starting-cash').value = fromBaseINR(appState.startingCash || 0);
+            document.getElementById('card-starting-cash').value = fromBaseINR(appState.startingCash || 0);
+            updateSyncModalLabels();
+            renderOneTapChips();
+            updateWhatIfSliderBounds();
+            renderQuickChips();
+            recalculateAll(false);
+            playUiTone('tap');
+            showToast(`Switched currency to ${newCurrency}`);
+        }
+
+        // ==========================================
+        // 2B. WHAT-IF PURCHASE SIMULATOR & 1-TAP LOG
+        // ==========================================
+        function toggleWhatIfDrawer(forceState) {
+            const panel = document.getElementById('whatif-simulator-panel');
+            if (!panel) return;
+            const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !shouldShow);
+            if (shouldShow) {
+                updateWhatIfSliderBounds();
+                updateWhatIfPreview();
+                playUiTone('tap');
+            }
+        }
+
+        function updateWhatIfSliderBounds() {
+            const slider = document.getElementById('whatif-slider');
+            if (!slider) return;
+            const isINR = appState.currency === 'INR';
+            slider.min = isINR ? 100 : 2;
+            slider.max = isINR ? 8000 : 100;
+            slider.step = isINR ? 100 : 2;
+            slider.value = isINR ? 1500 : 18;
+            document.getElementById('whatif-min-label').textContent = isINR ? '₹100' : '$2';
+            document.getElementById('whatif-mid-label').textContent = isINR ? '₹4,000' : '$50';
+            document.getElementById('whatif-max-label').textContent = isINR ? '₹8,000' : '$100';
+        }
+
+        function updateWhatIfPreview() {
+            const slider = document.getElementById('whatif-slider');
+            if (!slider) return;
+            const rawVal = parseFloat(slider.value) || 0;
+            const costINR = toBaseINR(rawVal);
+            const metrics = calculateMetrics();
+
+            document.getElementById('whatif-amount-label').textContent = formatMoney(costINR);
+            const newRemaining = Math.max(0, metrics.remainingThisMonth - costINR);
+            const newDaily = newRemaining / metrics.daysLeftInMonth;
+
+            const badge = document.getElementById('whatif-verdict-badge');
+            const impactText = document.getElementById('whatif-impact-text');
+
+            if (costINR > metrics.remainingThisMonth) {
+                badge.textContent = 'Exceeds Budget';
+                badge.className = 'inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-extrabold bg-terracotta-50 text-terracotta-600 border border-terracotta-200';
+                impactText.textContent = `Over budget by ${formatMoney(costINR - metrics.remainingThisMonth)} (would dip into savings)`;
+            } else if (costINR > metrics.remainingThisMonth * 0.45) {
+                badge.textContent = 'Tight Squeeze';
+                badge.className = 'inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-extrabold bg-ochre-50 text-ochre-600 border border-ochre-200';
+                impactText.textContent = `Daily limit drops from ${formatMoney(metrics.safeDailyRemaining)}/day → ${formatMoney(newDaily)}/day`;
+            } else {
+                badge.textContent = 'Comfortable Fit';
+                badge.className = 'inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-extrabold bg-sage-50 text-sage-600 border border-sage-200';
+                impactText.textContent = `Daily limit adjusts from ${formatMoney(metrics.safeDailyRemaining)}/day → ${formatMoney(newDaily)}/day`;
+            }
+        }
+
+        function logSimulatedPurchase() {
+            const slider = document.getElementById('whatif-slider');
+            const rawVal = parseFloat(slider.value) || 0;
+            if (rawVal <= 0) return;
+            const newId = 'sim_' + Date.now();
+            lastAddedExpenseId = newId;
+            appState.expenses.unshift({
+                id: newId,
+                appBrand: 'Campus / Local',
+                paymentMethod: 'Bank',
+                detectionMethod: 'What-If Simulator',
+                desc: 'Planned Outing / Purchase',
+                rawMerchant: 'Simulator Entry',
+                source: 'Manual',
+                amount: toBaseINR(rawVal),
+                category: 'Social & Outings',
+                day: `Day ${appState.currentDay}`
+            });
+            toggleWhatIfDrawer(false);
+            recalculateAll(false);
+            playUiTone('add');
+            showToast(`Logged ${formatMoney(toBaseINR(rawVal))} purchase!`);
+        }
+
+        function renderOneTapChips() {
+            const presets = [
+                { label: 'Chai & Samosa', amtINR: 40, cat: 'Food & Coffee', method: 'Cash', app: 'Campus / Local' },
+                { label: 'Auto Ride', amtINR: 80, cat: 'Social & Outings', method: 'Bank', app: 'Uber' },
+                { label: 'Cold Coffee', amtINR: 150, cat: 'Food & Coffee', method: 'Bank', app: 'Zepto' },
+                { label: 'Swiggy Meal', amtINR: 280, cat: 'Late-Night Delivery', method: 'Bank', app: 'Swiggy' },
+                { label: 'Printouts / Notes', amtINR: 60, cat: 'Books & Essentials', method: 'Cash', app: 'Campus / Local' }
+            ];
+            const container = document.getElementById('one-tap-expense-chips');
+            if (!container) return;
+            container.innerHTML = presets.map(p => `
+                <button type="button" onclick="quickLogPreset(${p.amtINR}, '${p.label}', '${p.cat}', '${p.method}', '${p.app}')"
+                    class="interactive-chip px-3 py-1 rounded-full bg-white hover:bg-terracotta-50 text-espresso-800 hover:text-terracotta-700 border border-stonewarm text-[11px] font-bold shadow-warm-sm tabular-nums flex items-center gap-1">
+                    <span>+${formatMoney(p.amtINR)}</span>
+                    <span class="font-medium text-espresso-600">${p.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function quickLogPreset(amtINR, desc, category, paymentMethod, appBrand) {
+            const newId = 'qt_' + Date.now();
+            lastAddedExpenseId = newId;
+            appState.expenses.unshift({
+                id: newId,
+                appBrand,
+                paymentMethod,
+                detectionMethod: '1-Tap Quick Chip',
+                desc,
+                rawMerchant: paymentMethod === 'Cash' ? 'Cash Wallet' : '1-Tap Quick Log',
+                source: paymentMethod === 'Cash' ? 'Cash' : 'Manual',
+                amount: amtINR,
+                category,
+                day: `Day ${appState.currentDay}`
+            });
+            recalculateAll(false);
+            playUiTone('add');
+            showToast(`Added ${formatMoney(amtINR)} (${desc})`);
+        }
+
+        function quickLogCash(amtINR, desc, category) {
+            quickLogPreset(amtINR, desc, category, 'Cash', 'Campus / Local');
+        }
+
+        function setSearchQuery(q) {
+            appState.searchQuery = q;
+            const clearBtn = document.getElementById('tx-search-clear');
+            if (clearBtn) clearBtn.classList.toggle('hidden', !q.trim());
+            renderExpensesAndCategories(calculateMetrics());
+        }
+
+        function clearSearchQuery() {
+            const input = document.getElementById('tx-search-input');
+            if (input) input.value = '';
+            setSearchQuery('');
+        }
+
+        function setCategoryFilter(cat) {
+            appState.selectedCategoryFilter = cat;
+            playUiTone('tap');
+            renderExpensesAndCategories(calculateMetrics());
+        }
+
+        // ==========================================
+        // 4. BRAND METADATA & SMS/NARRATION PARSERS
+        // ==========================================
+        const appBrandMeta = {
+            'Swiggy': { tag: 'SWG', bg: 'bg-terracotta-50 border border-terracotta-100', text: 'text-terracotta-600', bar: 'bg-terracotta-500', badge: 'bg-terracotta-50 text-terracotta-600 border-terracotta-200' },
+            'Zomato': { tag: 'ZMT', bg: 'bg-ochre-50 border border-ochre-100', text: 'text-ochre-600', bar: 'bg-ochre-500', badge: 'bg-ochre-50 text-ochre-600 border-ochre-200' },
+            'Amazon': { tag: 'AMZ', bg: 'bg-espresso-900', text: 'text-ochre-500', bar: 'bg-espresso-800', badge: 'bg-espresso-900 text-ochre-500 border-espresso-800' },
+            'Zepto': { tag: 'ZPT', bg: 'bg-sage-50 border border-sage-100', text: 'text-sage-600', bar: 'bg-sage-500', badge: 'bg-sage-50 text-sage-600 border-sage-200' },
+            'Uber': { tag: 'UBR', bg: 'bg-sand border border-stonewarm', text: 'text-espresso-900', bar: 'bg-espresso-700', badge: 'bg-sand text-espresso-900 border-stonewarm' },
+            'Campus / Local': { tag: 'CMP', bg: 'bg-alabaster border border-stonewarm', text: 'text-espresso-700', bar: 'bg-espresso-400', badge: 'bg-alabaster text-espresso-700 border-stonewarm' }
+        };
+
+        function parseAppFromNarration(rawText = '') {
+            const normalizedText = rawText.toUpperCase();
+            const knownApps = [
+                { keywords: ['SWIGGY', 'BUNDL', 'INSTAMART'], appBrand: 'Swiggy', category: 'Late-Night Delivery', desc: 'Swiggy Order' },
+                { keywords: ['ZOMATO', 'ETERNAL', 'BLINKIT'], appBrand: 'Zomato', category: 'Late-Night Delivery', desc: 'Zomato Order' },
+                { keywords: ['AMAZON', 'ASSPL', 'AMZN'], appBrand: 'Amazon', category: 'Books & Essentials', desc: 'Amazon Purchase' },
+                { keywords: ['ZEPTO', 'KIRANAKART'], appBrand: 'Zepto', category: 'Food & Coffee', desc: 'Zepto Quick Order' },
+                { keywords: ['UBER', 'OLA', 'RAPIDO'], appBrand: 'Uber', category: 'Social & Outings', desc: 'Uber Ride' }
+            ];
+
+            const match = knownApps.find(app => app.keywords.some(kw => normalizedText.includes(kw)));
+            if (match) {
+                return { appBrand: match.appBrand, category: match.category, desc: match.desc, method: 'Parent-Entity AI Rule' };
+            }
+            return { appBrand: 'Campus / Local', category: 'Food & Coffee', desc: rawText.slice(0, 36) || 'Local Spend', method: 'Fallback Classifier' };
+        }
+
+        function setAppFilter(brand) {
+            appState.selectedAppFilter = (appState.selectedAppFilter === brand) ? null : brand;
+            recalculateAll(false);
+        }
+
+        function updateExpensePaymentMethod(expenseId, newMethod) {
+            const tx = appState.expenses.find(e => e.id === expenseId);
+            if (!tx) return;
+            const normalized = normalizePaymentMethod(newMethod);
+            tx.paymentMethod = normalized;
+            if (normalized === 'Cash') {
+                tx.source = 'Cash';
+                tx.detectionMethod = 'Cash Wallet';
+                if (!tx.rawMerchant || tx.rawMerchant === 'Manual Entry') {
+                    tx.rawMerchant = 'Cash Wallet';
+                }
+            } else {
+                tx.source = tx.source === 'Cash' ? 'Bank / UPI' : tx.source;
+                tx.detectionMethod = tx.detectionMethod === 'Cash Wallet' ? 'Bank / UPI Entry' : tx.detectionMethod;
+                if (tx.rawMerchant === 'Cash Wallet') {
+                    tx.rawMerchant = 'Bank / UPI Entry';
+                }
+            }
+            recalculateAll(false);
+            showToast(`Marked as paid via ${normalized}`);
+        }
+
+        function fillSampleNarration(rawStr, amtINR) {
+            document.getElementById('raw-narration-input').value = rawStr;
+            document.getElementById('raw-narration-amount').value = fromBaseINR(amtINR);
+        }
+
+        function handleCustomNarrationParse(e) {
+            e.preventDefault();
+            const rawStr = document.getElementById('raw-narration-input').value.trim();
+            const rawAmt = parseFloat(document.getElementById('raw-narration-amount').value);
+            if (!rawStr || isNaN(rawAmt) || rawAmt <= 0) return;
+
+            const parsed = parseAppFromNarration(rawStr);
+            const sanitized = rawStr.replace(/@[a-zA-Z0-9._-]+/g, '[VPA-STRIPPED]');
+
+            appState.expenses.unshift({
+                id: 'ai_' + Date.now(),
+                appBrand: parsed.appBrand,
+                paymentMethod: 'Bank',
+                detectionMethod: parsed.method,
+                desc: parsed.desc,
+                rawMerchant: sanitized + ' [PII-STRIPPED]',
+                source: 'UPI Auto-Sync',
+                amount: toBaseINR(rawAmt),
+                category: parsed.category,
+                day: `Day ${appState.currentDay}`
+            });
+
+            document.getElementById('raw-narration-input').value = '';
+            document.getElementById('raw-narration-amount').value = '';
+            recalculateAll(false);
+            showToast(`Decoded under ${parsed.appBrand} (${parsed.category})`);
+        }
+
+        const simulatedWebhookEvents = [
+            {
+                appBrand: 'Swiggy',
+                pkgName: 'in.swiggy.android',
+                pushAlert: 'Swiggy: Order #8841 confirmed! Paneer Bowl & Cold Coffee arriving in 24 mins.',
+                bankSmsINR: 'SBI UPI: Rs.340.00 debited to BUNDL TECHNOLOGIES on 15-Dec. Ref 429184.',
+                bankSmsUSD: 'Chase Alert: $4.00 debit at DOORDASH*ORDER.',
+                detectionMethod: 'OS Push + Bank SMS Fusion',
+                desc: 'Swiggy Paneer Bowl & Cold Coffee',
+                rawINR: 'UPI/429184/BUNDL TECHNOLOGIES SWIGGY [PII-STRIPPED]',
+                rawUSD: 'ACH/DOORDASH-ORDER [PII-STRIPPED]',
+                sourceType: 'upi',
+                amount: 340,
+                category: 'Late-Night Delivery'
+            },
+            {
+                appBrand: 'Amazon',
+                pkgName: 'in.amazon.mShop.android.shopping',
+                pushAlert: 'Amazon.in: Ordered "Type-C Hub & Spiral Notebooks" (Arriving Tomorrow).',
+                bankSmsINR: 'HDFC Bank: Rs.490.00 spent on Card xx4912 at ASSPL*AMAZON PAY INDIA.',
+                bankSmsUSD: 'Discover: $6.00 purchase at AMZN MKTP US*2K91A.',
+                detectionMethod: 'OS Push + Card SMS Fusion',
+                desc: 'Amazon USB-C Hub & Notebook',
+                rawINR: 'POS/ASSPL*AMAZON PAY INDIA #408-192',
+                rawUSD: 'POS/AMZN MKTP US*2K91A',
+                sourceType: 'card',
+                amount: 490,
+                category: 'Books & Essentials'
+            },
+            {
+                appBrand: 'Zomato',
+                pkgName: 'com.application.zomato',
+                pushAlert: 'Zomato: Your late-night order from Truffles is being prepared!',
+                bankSmsINR: 'ICICI UPI: Acct XX812 debited for Rs.420.00; ETERNAL LTD credited.',
+                bankSmsUSD: 'Chase Alert: $5.00 debit at UBER EATS*LATE NIGHT.',
+                detectionMethod: 'OS Push + Bank SMS Fusion',
+                desc: 'Zomato Late-Night Pizza',
+                rawINR: 'UPI/430112/ETERNAL LTD ZOMATO [PII-STRIPPED]',
+                rawUSD: 'POS/UBER EATS*LATE NIGHT BITES',
+                sourceType: 'upi',
+                amount: 420,
+                category: 'Late-Night Delivery'
+            },
+            {
+                appBrand: 'Zepto',
+                pkgName: 'com.zeptoconsumerapp',
+                pushAlert: 'Zepto: Rider is 2 mins away with your Cold Brew & Banana Chips!',
+                bankSmsINR: 'SBI UPI: Rs.250.00 debited to KIRANAKART TECH. UPI Ref 430455.',
+                bankSmsUSD: 'Chase Alert: $3.00 debit at INSTACART EXPRESS.',
+                detectionMethod: 'OS Push + Bank SMS Fusion',
+                desc: 'Zepto Cold Coffee & Snacks',
+                rawINR: 'UPI/430455/KIRANAKART TECH ZEPTO [PII-STRIPPED]',
+                rawUSD: 'POS/INSTACART EXPRESS',
+                sourceType: 'upi',
+                amount: 250,
+                category: 'Food & Coffee'
+            },
+            {
+                appBrand: 'Uber',
+                pkgName: 'com.ubercab',
+                pushAlert: 'Uber: Thanks for riding with Suresh! Trip completed.',
+                bankSmsINR: 'HDFC UPI: Rs.195.00 paid to UBER INDIA SYSTEMS PVT LTD.',
+                bankSmsUSD: 'Discover: $2.00 charge at UBER TRIP HELP.UBER.COM.',
+                detectionMethod: 'OS Push + UPI SMS Fusion',
+                desc: 'Uber Moto Ride',
+                rawINR: 'POS/UBER INDIA SYSTEMS PVT LTD',
+                rawUSD: 'POS/UBER TRIP HELP.UBER.COM',
+                sourceType: 'card',
+                amount: 195,
+                category: 'Social & Outings'
+            }
+        ];
+
+        function switchSyncTab(tabName) {
+            ['import', 'auto', 'feeds'].forEach(t => {
+                const panel = document.getElementById(`sync-tab-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-espresso-900 text-alabaster transition-all';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold text-espresso-600 hover:text-espresso-900 transition-all';
+                }
+            });
+            refreshIcons();
+        }
+
+        function openBankSyncModal(defaultTab = 'import') {
+            updateSyncModalLabels();
+            switchSyncTab(defaultTab);
+            const modal = document.getElementById('bank-sync-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshIcons();
+        }
+
+        function closeBankSyncModal() {
+            const modal = document.getElementById('bank-sync-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function fillSampleSmsBatch() {
+            document.getElementById('bulk-sms-input').value = [
+                'SBI UPI: Rs.340.00 debited to BUNDL TECHNOLOGIES on 15-Dec. Ref 429184',
+                'HDFC Bank: Rs.590.00 spent on Card xx4912 at ASSPL*AMAZON PAY INDIA',
+                'ICICI UPI: Acct XX812 debited for Rs.285.00; ETERNAL LTD ZOMATO credited',
+                'SBI UPI: Rs.210.00 paid to UBER INDIA SYSTEMS PVT LTD. Ref 430912'
+            ].join('\n');
+        }
+
+        function handleBulkSmsImport() {
+            const rawBlock = document.getElementById('bulk-sms-input').value.trim();
+            if (!rawBlock) {
+                showToast('Paste at least one bank or payment message first');
+                return;
+            }
+
+            const lines = rawBlock.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            let importedCount = 0;
+
+            lines.forEach((line, idx) => {
+                const amtMatch = line.match(/(?:Rs\.?|₹|INR|\$)\s*([0-9,]+(?:\.\d{1,2})?)/i);
+                if (!amtMatch) return;
+                const numericVal = parseFloat(amtMatch[1].replace(/,/g, ''));
+                if (isNaN(numericVal) || numericVal <= 0) return;
+
+                const isDollar = line.includes('$');
+                const amountINR = isDollar ? numericVal * EXCHANGE_RATE : numericVal;
+                const parsed = parseAppFromNarration(line);
+                const sanitized = line
+                    .replace(/([a-zA-Z0-9._-]+)@[a-zA-Z0-9._-]+/g, '[VPA-STRIPPED]')
+                    .replace(/\b(?:Acct|A\/c|Card)\s*[xX*]*\d{3,6}\b/gi, '[ACCT-STRIPPED]');
+
+                appState.expenses.unshift({
+                    id: 'bulk_' + Date.now() + '_' + idx,
+                    appBrand: parsed.appBrand,
+                    paymentMethod: 'Bank',
+                    detectionMethod: 'Bulk SMS/Receipt Parser',
+                    desc: parsed.desc,
+                    rawMerchant: sanitized.slice(0, 56) + ' [PII-STRIPPED]',
+                    source: 'UPI Auto-Sync',
+                    amount: amountINR,
+                    category: parsed.category,
+                    day: `Day ${appState.currentDay}`
+                });
+                importedCount++;
+            });
+
+            if (importedCount === 0) {
+                showToast('Could not find an amount such as Rs.340 or ₹250');
+                return;
+            }
+
+            document.getElementById('bulk-sms-input').value = '';
+            closeBankSyncModal();
+            recalculateAll(false);
+            showToast(`Added ${importedCount} payment(s) to this month!`);
+        }
+
+        function copySetupSnippet(type) {
+            const el = document.getElementById(type === 'gas' ? 'snippet-gas' : 'snippet-macrodroid');
+            if (!el) return;
+            const temp = document.createElement('textarea');
+            temp.value = el.textContent;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(type === 'gas' ? 'Copied Google Apps Script!' : 'Copied MacroDroid JSON!');
+        }
+
+        async function connectLiveBackendServer() {
+            const baseUrl = (document.getElementById('backend-url-input')?.value || 'http://localhost:8787').replace(/\/$/, '');
+            const badge = document.getElementById('backend-bridge-badge');
+            try {
+                const res = await fetch(`${baseUrl}/api/transactions/live`);
+                if (!res.ok) throw new Error('Server unreachable');
+                const data = await res.json();
+                badge.textContent = 'Connected • Live';
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-500/20 text-sage-400 border border-sage-500/30';
+                showToast(`Connected to webhook bridge (${baseUrl})`);
+                (data.transactions || []).forEach(tx => {
+                    if (!syncedBackendIds.has(tx.id)) {
+                        syncedBackendIds.add(tx.id);
+                        appState.expenses.unshift(tx);
+                    }
+                });
+                recalculateAll(false);
+            } catch (_) {
+                badge.textContent = 'Offline (Local Mode)';
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-ochre-500/20 text-ochre-500';
+                showToast('Local bridge offline — use Paste Bank SMS instead!');
+            }
+        }
+
+        function updateSyncModalLabels() {
+            const isINR = appState.currency === 'INR';
+            document.getElementById('modal-feed1-title').textContent = isINR
+                ? 'SBI Student Savings + GPay UPI'
+                : 'Chase Checking + Venmo/Zelle';
+            document.getElementById('modal-feed2-title').textContent = isINR
+                ? 'HDFC Millennia Debit / Card'
+                : 'Discover Cash Back / Card';
+        }
+
+        function updateSyncConfig() {
+            appState.syncConfig.upiEnabled = document.getElementById('toggle-feed-upi').checked;
+            appState.syncConfig.cardEnabled = document.getElementById('toggle-feed-card').checked;
+            appState.syncConfig.autoCategorize = document.getElementById('toggle-auto-cat').checked;
+            appState.syncConfig.splitBillNetting = document.getElementById('toggle-split-netting').checked;
+            saveStateToStorage();
+        }
+
+        function ingestSingleWebhookEvent(silent = false, showFusionCard = false) {
+            if (!appState.syncConfig.upiEnabled && !appState.syncConfig.cardEnabled) {
+                if (!silent) showToast('Enable at least one payment account first');
+                return false;
+            }
+            let event = null;
+            for (let i = 0; i < simulatedWebhookEvents.length; i++) {
+                const candidate = simulatedWebhookEvents[(syncCursor + i) % simulatedWebhookEvents.length];
+                if ((candidate.sourceType === 'upi' && appState.syncConfig.upiEnabled) ||
+                    (candidate.sourceType === 'card' && appState.syncConfig.cardEnabled)) {
+                    event = candidate;
+                    syncCursor = (syncCursor + i + 1) % simulatedWebhookEvents.length;
+                    break;
+                }
+            }
+            if (!event) return false;
+
+            const isINR = appState.currency === 'INR';
+            if (showFusionCard) {
+                const fusionBox = document.getElementById('os-fusion-feed');
+                const fusionContent = document.getElementById('fusion-signals-content');
+                fusionContent.innerHTML = `
+                    <div class="p-2 rounded-lg bg-espresso-900 border border-espresso-800">
+                        <span class="block text-[10px] font-bold text-ochre-500">1. App Notification (${event.pkgName})</span>
+                        <p class="text-[11px] text-alabaster/90 mt-0.5 leading-snug">${event.pushAlert}</p>
+                    </div>
+                    <div class="p-2 rounded-lg bg-espresso-900 border border-espresso-800">
+                        <span class="block text-[10px] font-bold text-sage-400">2. Bank / Payment SMS</span>
+                        <p class="text-[11px] text-alabaster/90 mt-0.5 leading-snug font-mono">${isINR ? event.bankSmsINR : event.bankSmsUSD}</p>
+                    </div>
+                `;
+                fusionBox.classList.remove('hidden');
+            }
+
+            appState.expenses.unshift({
+                id: 'sync_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                appBrand: event.appBrand,
+                paymentMethod: 'Bank',
+                detectionMethod: event.detectionMethod,
+                desc: event.desc,
+                rawMerchant: isINR ? event.rawINR : event.rawUSD,
+                source: showFusionCard ? 'OS Auto-Fusion' : (event.sourceType === 'upi' ? 'UPI Auto-Sync' : 'Card Webhook'),
+                amount: event.amount,
+                category: appState.syncConfig.autoCategorize ? event.category : 'Food & Coffee',
+                day: `Day ${appState.currentDay}`
+            });
+
+            recalculateAll(false);
+            if (!silent) showToast(`Added ${event.appBrand}: ${event.desc} (${formatMoney(event.amount)})`);
+            return true;
+        }
+
+        function simulateAndroidAutoFusion() {
+            const bell = document.getElementById('fusion-bell-icon');
+            bell.classList.add('animate-bounce');
+            setTimeout(() => bell.classList.remove('animate-bounce'), 600);
+            ingestSingleWebhookEvent(false, true);
+        }
+
+        function toggleAutoStream() {
+            const btnLabel = document.getElementById('auto-stream-label');
+            const badge = document.getElementById('stream-live-badge');
+            if (autoStreamTimer) {
+                clearInterval(autoStreamTimer);
+                autoStreamTimer = null;
+                btnLabel.textContent = 'Auto-Stream: Off';
+                badge.classList.add('hidden');
+                showToast('Auto-stream paused');
+            } else {
+                btnLabel.textContent = 'Auto-Stream: On';
+                badge.classList.remove('hidden');
+                ingestSingleWebhookEvent(false, true);
+                autoStreamTimer = setInterval(() => ingestSingleWebhookEvent(false, true), 4500);
+            }
+        }
+
+        function simulateFriendSplitRefund() {
+            let target = appState.expenses.find(e => e.source !== 'Split-Netted' && e.amount >= 500);
+            if (!target) {
+                target = {
+                    id: 'grp_' + Date.now(),
+                    appBrand: 'Campus / Local',
+                    paymentMethod: 'Bank',
+                    detectionMethod: 'Split-Bill Netting',
+                    desc: 'Group Pizza & Cafe Night (4 Friends)',
+                    rawMerchant: 'UPI/431880/GLEN BAKEHOUSE [PII-STRIPPED]',
+                    source: 'UPI Auto-Sync',
+                    amount: 1200,
+                    category: 'Social & Outings',
+                    day: `Day ${appState.currentDay}`
+                };
+                appState.expenses.unshift(target);
+            }
+            applySplitNettingToExpense(target.id, 3);
+        }
+
+        function applySplitNettingToExpense(expenseId, friendsCount = 3) {
+            const tx = appState.expenses.find(e => e.id === expenseId);
+            if (!tx || tx.source === 'Split-Netted') return;
+            const gross = tx.amount;
+            const netShare = Math.round(gross / (friendsCount + 1));
+            tx.grossAmount = gross;
+            tx.amount = netShare;
+            tx.source = 'Split-Netted';
+            tx.splitCount = friendsCount;
+            tx.splitNote = `Adjusted with ${friendsCount} friend payments (+${formatMoney(gross - netShare)})`;
+            recalculateAll(false);
+            showToast(`Your share is ${formatMoney(netShare)} of ${formatMoney(gross)}`);
+        }
+
+        function updateExpenseCategory(expenseId, newCategory) {
+            const tx = appState.expenses.find(e => e.id === expenseId);
+            if (!tx) return;
+            tx.category = newCategory;
+            recalculateAll(false);
+            showToast(`Moved to ${newCategory}`);
+        }
+
+        // ==========================================
+        // 5. MONTH-WISE BUDGET MATH ENGINE
+        // ==========================================
+        function syncCashInput(rawValue) {
+            const parsed = parseFloat(rawValue) || 0;
+            appState.startingCash = toBaseINR(parsed);
+            const planInput = document.getElementById('input-starting-cash');
+            const cardInput = document.getElementById('card-starting-cash');
+            if (planInput && document.activeElement !== planInput) planInput.value = parsed;
+            if (cardInput && document.activeElement !== cardInput) cardInput.value = parsed;
+            recalculateAll(false);
+        }
+
+        function calculateMetrics() {
+            const monthlyIncome = appState.monthlyIncome;
+            const startingCash = appState.startingCash || 0;
+            const currentDay = Math.min(DAYS_IN_MONTH, Math.max(1, appState.currentDay));
+            const daysLeftInMonth = Math.max(1, DAYS_IN_MONTH - currentDay + 1);
+
+            const totalFixedMonthly = appState.fixedObligations.reduce((sum, item) => sum + item.amount, 0);
+            const monthlySavingsTarget = monthlyIncome * (appState.savingsPercent / 100);
+            const monthlySpendableBudget = Math.max(0, monthlyIncome - totalFixedMonthly - monthlySavingsTarget);
+
+            const plannedDailyAllowance = monthlySpendableBudget / DAYS_IN_MONTH;
+            const expectedSpendByToday = plannedDailyAllowance * currentDay;
+
+            const spentThisMonth = appState.expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const remainingThisMonth = Math.max(0, monthlySpendableBudget - spentThisMonth);
+            const safeDailyRemaining = remainingThisMonth / daysLeftInMonth;
+            const currentDailyAvg = spentThisMonth / currentDay;
+
+            // Physical Cash vs Bank Split Metrics
+            const cashExpenses = appState.expenses.filter(exp => normalizePaymentMethod(exp.paymentMethod) === 'Cash');
+            const bankExpenses = appState.expenses.filter(exp => normalizePaymentMethod(exp.paymentMethod) === 'Bank');
+            const cashSpent = cashExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const bankSpent = bankExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const cashInHand = Math.max(0, startingCash - cashSpent);
+            const cashByCategory = {};
+            cashExpenses.forEach(exp => {
+                cashByCategory[exp.category] = (cashByCategory[exp.category] || 0) + exp.amount;
+            });
+            const cashBreakdownList = Object.entries(cashByCategory)
+                .map(([category, amount]) => ({ category, amount }))
+                .sort((a, b) => b.amount - a.amount);
+
+            const pacingRatio = expectedSpendByToday > 0 ? (spentThisMonth / expectedSpendByToday) : 1;
+            const pacingDiffPercent = Math.round((pacingRatio - 1) * 100);
+
+            const projectedEndOfMonthDay = currentDailyAvg > 0
+                ? Math.min(35, monthlySpendableBudget / currentDailyAvg)
+                : DAYS_IN_MONTH;
+
+            const categoryTotals = {
+                'Food & Coffee': 0,
+                'Late-Night Delivery': 0,
+                'Social & Outings': 0,
+                'Books & Essentials': 0,
+                'Split Bills': 0
+            };
+            appState.expenses.forEach(exp => {
+                if (categoryTotals[exp.category] !== undefined) {
+                    categoryTotals[exp.category] += exp.amount;
+                } else {
+                    categoryTotals['Food & Coffee'] += exp.amount;
+                }
+            });
+
+            let topCategory = 'None';
+            let topCategoryAmount = 0;
+            Object.entries(categoryTotals).forEach(([cat, amt]) => {
+                if (amt > topCategoryAmount) {
+                    topCategoryAmount = amt;
+                    topCategory = cat;
+                }
+            });
+
+            const appTotals = {};
+            appState.expenses.forEach(exp => {
+                const brand = exp.appBrand || 'Campus / Local';
+                if (!appTotals[brand]) appTotals[brand] = { brand, amount: 0, count: 0 };
+                appTotals[brand].amount += exp.amount;
+                appTotals[brand].count += 1;
+            });
+            const appLeaderboardList = Object.values(appTotals).sort((a, b) => b.amount - a.amount);
+            const topApp = appLeaderboardList[0] || { brand: 'None', amount: 0, count: 0 };
+
+            return {
+                monthlyIncome,
+                startingCash,
+                cashSpent,
+                bankSpent,
+                cashInHand,
+                cashExpenses,
+                bankExpenses,
+                cashBreakdownList,
+                currentDay,
+                daysLeftInMonth,
+                totalFixedMonthly,
+                monthlySavingsTarget,
+                monthlySpendableBudget,
+                plannedDailyAllowance,
+                expectedSpendByToday,
+                spentThisMonth,
+                remainingThisMonth,
+                safeDailyRemaining,
+                currentDailyAvg,
+                pacingDiffPercent,
+                projectedEndOfMonthDay,
+                categoryTotals,
+                topCategory,
+                topCategoryAmount,
+                appLeaderboardList,
+                topApp
+            };
+        }
+
+        function recalculateAll(readInputs = true) {
+            if (readInputs) {
+                const rawIncome = parseFloat(document.getElementById('input-monthly-income').value) || 0;
+                const rawCash = parseFloat(document.getElementById('input-starting-cash').value) || 0;
+                appState.monthlyIncome = toBaseINR(rawIncome);
+                appState.startingCash = toBaseINR(rawCash);
+                const cardCashEl = document.getElementById('card-starting-cash');
+                if (cardCashEl && document.activeElement !== cardCashEl) {
+                    cardCashEl.value = fromBaseINR(appState.startingCash);
+                }
+                appState.currentDay = parseInt(document.getElementById('input-current-day').value, 10) || 15;
+                appState.savingsPercent = parseInt(document.getElementById('input-buffer').value, 10) || 0;
+            }
+
+            saveStateToStorage();
+            const metrics = calculateMetrics();
+
+            // Update Budget Configurator Labels
+            document.getElementById('label-buffer').textContent = appState.savingsPercent;
+            document.getElementById('label-savings-amount').textContent = formatMoney(metrics.monthlySavingsTarget);
+            document.getElementById('label-current-day').textContent = `Day ${metrics.currentDay}`;
+            document.getElementById('label-days-remaining').textContent = `${metrics.daysLeftInMonth} days left this month`;
+            document.getElementById('label-fixed-monthly').textContent = formatMoney(metrics.totalFixedMonthly);
+            // Update Compact Monthly Summary Ribbon & Hero Header Badge
+            const heroPacingBadge = document.getElementById('hero-pacing-badge');
+            if (heroPacingBadge) heroPacingBadge.textContent = `Day ${metrics.currentDay} of 30`;
+            document.getElementById('month-pacing-badge').textContent = `Day ${metrics.currentDay} of 30`;
+            document.getElementById('plan-compact-summary').textContent =
+                `${formatMoney(metrics.monthlyIncome)} allowance • ${formatMoney(metrics.totalFixedMonthly)} bills • ${formatMoney(metrics.monthlySavingsTarget)} saved (${appState.savingsPercent}%)`;
+
+            // Update Velvet Horizon Hero Ring Gauge & Horizon Track
+            document.getElementById('kpi-remaining-budget').textContent = formatMoney(metrics.remainingThisMonth);
+            document.getElementById('kpi-remaining-sub').innerHTML = `
+                <span class="inline-block w-2 h-2 rounded-full ${metrics.safeDailyRemaining >= metrics.plannedDailyAllowance * 0.8 ? 'bg-sage-400' : 'bg-ochre-500'} shrink-0 mt-2"></span>
+                <span><strong>${formatMoney(metrics.safeDailyRemaining)}/day</strong> left for the remaining ${metrics.daysLeftInMonth} days</span>
+            `;
+
+            const pctLeftInPool = metrics.monthlySpendableBudget > 0
+                ? Math.max(0, Math.min(100, (metrics.remainingThisMonth / metrics.monthlySpendableBudget) * 100))
+                : 0;
+            const heroRing = document.getElementById('hero-left-ring');
+            if (heroRing) {
+                const heroCircumference = 314.16;
+                heroRing.style.strokeDashoffset = heroCircumference - (pctLeftInPool / 100) * heroCircumference;
+            }
+
+            // Horizon Day Progress Marker
+            const dayPct = Math.max(2, Math.min(98, (metrics.currentDay / DAYS_IN_MONTH) * 100));
+            const dayFill = document.getElementById('horizon-day-fill');
+            const dayMarker = document.getElementById('horizon-day-marker');
+            const todayLabel = document.getElementById('horizon-today-label');
+            if (dayFill) dayFill.style.width = `${dayPct}%`;
+            if (dayMarker) dayMarker.style.left = `${dayPct}%`;
+            if (todayLabel) todayLabel.textContent = `Today: Day ${metrics.currentDay}`;
+
+            document.getElementById('kpi-daily-allowance').textContent = formatMoney(metrics.plannedDailyAllowance);
+            document.getElementById('kpi-daily-sub').textContent = `You spend ~${formatMoney(metrics.currentDailyAvg)}/day on average`;
+
+            document.getElementById('kpi-current-spend').textContent = formatMoney(metrics.spentThisMonth);
+            const pctUsed = metrics.monthlySpendableBudget > 0
+                ? Math.min(100, Math.round((metrics.spentThisMonth / metrics.monthlySpendableBudget) * 100))
+                : 100;
+            const spendBar = document.getElementById('kpi-spend-bar');
+            const spendRing = document.getElementById('kpi-spend-ring');
+            const spendStatus = document.getElementById('kpi-spend-status');
+            const spendIconWrap = document.getElementById('kpi-spend-icon-wrap');
+
+            spendBar.style.width = `${pctUsed}%`;
+            if (spendRing) {
+                const circumference = 113.1;
+                spendRing.style.strokeDashoffset = circumference - (pctUsed / 100) * circumference;
+                spendRing.setAttribute('stroke', metrics.pacingDiffPercent > 15 ? '#E11D48' : '#10B981');
+            }
+            if (metrics.pacingDiffPercent > 15) {
+                spendBar.className = 'shaded-sunset-bar h-2 rounded-full transition-all duration-300';
+                spendStatus.className = 'text-xs text-terracotta-400 font-bold';
+                spendStatus.textContent = `Bank ${formatMoney(metrics.bankSpent)} • Cash ${formatMoney(metrics.cashSpent)} (+${metrics.pacingDiffPercent}% fast)`;
+                spendIconWrap.className = 'relative w-12 h-12 rounded-full bg-espresso-950/80 text-terracotta-400 flex items-center justify-center shrink-0';
+            } else {
+                spendBar.className = 'shaded-mint-bar h-2 rounded-full transition-all duration-300';
+                spendStatus.className = 'text-xs text-sage-400 font-semibold';
+                spendStatus.textContent = `Bank ${formatMoney(metrics.bankSpent)} • Cash ${formatMoney(metrics.cashSpent)} (${pctUsed}% used)`;
+                spendIconWrap.className = 'relative w-12 h-12 rounded-full bg-espresso-950/80 text-sage-400 flex items-center justify-center shrink-0';
+            }
+            if (metrics.pacingDiffPercent > 15) {
+                spendBar.className = 'shaded-sunset-bar h-2.5 rounded-full transition-all duration-300';
+                spendStatus.className = 'text-xs text-terracotta-400 font-bold leading-relaxed';
+                spendStatus.textContent = `Bank ${formatMoney(metrics.bankSpent)} • Cash ${formatMoney(metrics.cashSpent)} (+${metrics.pacingDiffPercent}% fast)`;
+                spendIconWrap.className = 'relative w-13 h-13 rounded-full bg-espresso-950/80 text-terracotta-400 flex items-center justify-center shrink-0';
+            } else {
+                spendBar.className = 'shaded-mint-bar h-2.5 rounded-full transition-all duration-300';
+                spendStatus.className = 'text-xs text-sage-400 font-semibold leading-relaxed';
+                spendStatus.textContent = `Bank ${formatMoney(metrics.bankSpent)} • Cash ${formatMoney(metrics.cashSpent)} (${pctUsed}% used)`;
+                spendIconWrap.className = 'relative w-13 h-13 rounded-full bg-espresso-950/80 text-sage-400 flex items-center justify-center shrink-0';
+            }
+
+            const runwayEl = document.getElementById('kpi-runway');
+            const runwaySub = document.getElementById('kpi-runway-sub');
+            if (metrics.projectedEndOfMonthDay < DAYS_IN_MONTH) {
+                runwayEl.textContent = `Day ${metrics.projectedEndOfMonthDay.toFixed(1)}`;
+                runwayEl.className = 'text-3xl sm:text-4xl font-extrabold text-terracotta-400 tabular-nums';
+                runwaySub.textContent = `May run out ${(DAYS_IN_MONTH - metrics.projectedEndOfMonthDay).toFixed(1)} days before the 30th`;
+                runwaySub.className = 'text-xs sm:text-sm text-terracotta-400 font-semibold';
+            } else {
+                runwayEl.textContent = `Day 30+`;
+                runwayEl.className = 'text-3xl sm:text-4xl font-extrabold text-sage-400 tabular-nums';
+                runwaySub.textContent = `On track to last till the 30th`;
+                runwaySub.className = 'text-xs sm:text-sm text-espresso-300 font-semibold';
+            }
+
+            // Update AI Coach Live Pill
+            const aiContextEl = document.getElementById('ai-context-summary');
+            if (aiContextEl) {
+                aiContextEl.textContent = `Day ${metrics.currentDay}/30 • ${formatMoney(metrics.remainingThisMonth)} left`;
+            }
+
+            renderCashWalletCard(metrics);
+            renderVelocityBanner(metrics);
+            renderFixedObligations();
+            renderAppLeaderboard(metrics);
+            renderExpensesAndCategories(metrics);
+            if (uiDisclosure.chartOpen && uiDisclosure.activeStudioTab === 'insights') {
+                updateRunwayChart(metrics);
+            }
+        }
+
+        function renderCashWalletCard(metrics) {
+            document.getElementById('cash-in-hand-value').textContent = formatMoney(metrics.cashInHand);
+            document.getElementById('cash-spent-value').textContent = formatMoney(metrics.cashSpent);
+            document.getElementById('cash-starting-value').textContent = formatMoney(metrics.startingCash);
+
+            const pctLeft = metrics.startingCash > 0
+                ? Math.max(0, Math.min(100, Math.round((metrics.cashInHand / metrics.startingCash) * 100)))
+                : 0;
+            const bar = document.getElementById('cash-wallet-bar');
+            const pctLabel = document.getElementById('cash-remaining-pct');
+            bar.style.width = `${pctLeft}%`;
+
+            if (pctLeft <= 20) {
+                bar.className = 'shaded-sunset-bar h-2.5 rounded-full transition-all duration-300';
+                pctLabel.className = 'tabular-nums font-bold text-terracotta-600';
+                pctLabel.textContent = `${pctLeft}% left (Low cash)`;
+            } else {
+                bar.className = 'shaded-mint-bar h-2.5 rounded-full transition-all duration-300';
+                pctLabel.className = 'tabular-nums font-bold text-sage-600';
+                pctLabel.textContent = `${pctLeft}% left`;
+            }
+
+            const breakdownEl = document.getElementById('cash-spend-breakdown');
+            if (metrics.cashBreakdownList.length === 0) {
+                breakdownEl.innerHTML = `<p class="text-xs text-espresso-400 italic py-2">No cash expenses logged yet. Select "Cash" when adding an expense.</p>`;
+                return;
+            }
+
+            const totalCashSpent = Math.max(1, metrics.cashSpent);
+            breakdownEl.innerHTML = metrics.cashBreakdownList.map(item => {
+                const sharePct = Math.round((item.amount / totalCashSpent) * 100);
+                const matchingItems = metrics.cashExpenses
+                    .filter(e => e.category === item.category)
+                    .map(e => e.desc)
+                    .slice(0, 2)
+                    .join(', ');
+                return `
+                    <div class="py-2.5 first:pt-1 last:pb-1">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-bold text-espresso-900">${item.category}</span>
+                            <span class="font-extrabold text-espresso-900 tabular-nums">${formatMoney(item.amount)} <span class="text-[10px] font-semibold text-espresso-500">(${sharePct}%)</span></span>
+                        </div>
+                        <p class="text-[11px] text-espresso-500 truncate mb-1.5">${matchingItems}</p>
+                        <div class="w-full bg-sand rounded-full h-1.5 overflow-hidden">
+                            <div class="shaded-mint-bar h-1.5 rounded-full transition-all duration-300" style="width: ${sharePct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const categoryStyles = {
+            'Food & Coffee': { icon: 'coffee', color: 'text-ochre-600 bg-ochre-50 border border-ochre-200' },
+            'Late-Night Delivery': { icon: 'moon', color: 'text-terracotta-600 bg-terracotta-50 border border-terracotta-200' },
+            'Social & Outings': { icon: 'party-popper', color: 'text-espresso-800 bg-sand border border-stonewarm' },
+            'Books & Essentials': { icon: 'book-open', color: 'text-sage-600 bg-sage-50 border border-sage-200' },
+            'Split Bills': { icon: 'users', color: 'text-sage-600 bg-sage-50 border border-sage-200' }
+        };
+
+        // ==========================================
+        // 6. UI LISTS, BANNERS & TIMELINE EXPENSE RENDERERS
+        // ==========================================
+        function renderVelocityBanner(metrics) {
+            const container = document.getElementById('velocity-banner-container');
+            if (!container) return;
+
+            if (metrics.pacingDiffPercent >= 15 && metrics.projectedEndOfMonthDay < DAYS_IN_MONTH) {
+                container.innerHTML = `
+                    <div class="rounded-[28px] sm:rounded-full px-5 py-3 bg-ochre-50 border border-ochre-500/35 shadow-warm-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start sm:items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-ochre-500 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs sm:text-sm font-extrabold text-espresso-900">
+                                    Heads-Up: You're spending ${metrics.pacingDiffPercent}% faster than planned
+                                </h4>
+                                <p class="text-xs text-espresso-700">
+                                    Try keeping daily spending around <strong>${formatMoney(metrics.safeDailyRemaining)}/day</strong> so your allowance lasts till the 30th.
+                                </p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="triggerQuickPrompt('Will my money last till the 30th?')"
+                            class="px-4 py-1.5 rounded-full bg-espresso-900 hover:bg-espresso-800 text-alabaster text-xs font-bold whitespace-nowrap transition-colors self-start sm:self-center shadow-warm-sm">
+                            Get Tips →
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = '';
+            }
+            refreshIcons();
+        }
+
+        function toggleFixedForm() {
+            const form = document.getElementById('fixed-bill-form');
+            form.classList.toggle('hidden');
+            form.classList.toggle('grid');
+        }
+
+        function addFixedObligation() {
+            const nameInput = document.getElementById('new-fixed-name');
+            const amtInput = document.getElementById('new-fixed-amount');
+            const name = nameInput.value.trim();
+            const rawAmt = parseFloat(amtInput.value);
+            if (!name || isNaN(rawAmt) || rawAmt <= 0) {
+                showToast('Enter a bill name and monthly amount');
+                return;
+            }
+            appState.fixedObligations.push({ id: 'f' + Date.now(), name, amount: toBaseINR(rawAmt) });
+            nameInput.value = '';
+            amtInput.value = '';
+            toggleFixedForm();
+            recalculateAll(false);
+            showToast(`Added monthly bill: ${name}`);
+        }
+
+        function removeFixedObligation(id) {
+            appState.fixedObligations = appState.fixedObligations.filter(item => item.id !== id);
+            recalculateAll(false);
+            showToast('Removed monthly bill');
+        }
+
+        function renderFixedObligations() {
+            const container = document.getElementById('fixed-obligations-list');
+            if (!container) return;
+            if (appState.fixedObligations.length === 0) {
+                container.innerHTML = `<p class="text-xs text-espresso-400 italic">No monthly bills added.</p>`;
+                return;
+            }
+            container.innerHTML = appState.fixedObligations.map(item => `
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-alabaster border border-stonewarm text-xs">
+                    <span class="font-semibold text-espresso-800">${item.name}</span>
+                    <span class="font-extrabold text-terracotta-600 tabular-nums">${formatMoney(item.amount)}</span>
+                    <button type="button" onclick="removeFixedObligation('${item.id}')" class="text-espresso-400 hover:text-terracotta-600 ml-0.5" title="Remove">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+            refreshIcons();
+        }
+
+        function renderAppLeaderboard(metrics) {
+            const container = document.getElementById('app-leaderboard');
+            const topBadge = document.getElementById('top-app-badge');
+            const clearBtn = document.getElementById('clear-app-filter-btn');
+            if (!container || !topBadge || !clearBtn) return;
+
+            clearBtn.classList.toggle('hidden', !appState.selectedAppFilter);
+
+            if (metrics.appLeaderboardList.length === 0) {
+                topBadge.textContent = 'Top: None';
+                container.innerHTML = `<p class="text-xs text-espresso-400 italic py-2">No app spending logged yet.</p>`;
+                return;
+            }
+
+            topBadge.textContent = `Top: ${metrics.topApp.brand} (${formatMoney(metrics.topApp.amount)})`;
+            const totalSpend = Math.max(1, metrics.spentThisMonth);
+
+            container.innerHTML = metrics.appLeaderboardList.map(item => {
+                const meta = appBrandMeta[item.brand] || appBrandMeta['Campus / Local'];
+                const sharePct = Math.round((item.amount / totalSpend) * 100);
+                const isSelected = appState.selectedAppFilter === item.brand;
+
+                return `
+                    <div onclick="setAppFilter('${item.brand}')" title="Click to filter expenses by ${item.brand}"
+                        class="p-4 transition-all cursor-pointer rounded-2xl border ${isSelected ? 'bg-sand/90 border-terracotta-500 ring-1 ring-terracotta-500 shadow-warm-sm' : 'bg-white/60 hover:bg-sand/60 border-stonewarm/70'}">
+                        <div class="flex items-center justify-between gap-2.5 mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full ${meta.bg} ${meta.text} font-extrabold text-[10px] flex items-center justify-center shrink-0">
+                                    ${meta.tag}
+                                </span>
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs font-extrabold text-espresso-900">${item.brand}</span>
+                                        <span class="text-[11px] font-medium text-espresso-500">• ${item.count} ${item.count === 1 ? 'order' : 'orders'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs font-extrabold text-espresso-900 tabular-nums">${formatMoney(item.amount)}</span>
+                                <span class="text-[10px] font-bold text-espresso-500 tabular-nums ml-1">(${sharePct}%)</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-sand rounded-full h-1.5 overflow-hidden">
+                            <div class="${meta.bar} h-1.5 rounded-full transition-all duration-300" style="width: ${sharePct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleAddExpense(e) {
+            e.preventDefault();
+            const rawAmt = parseFloat(document.getElementById('exp-amount').value);
+            const desc = document.getElementById('exp-desc').value.trim();
+            const paymentMethod = document.getElementById('exp-pay-method').value;
+            const selectedApp = document.getElementById('exp-app').value;
+            const category = document.getElementById('exp-category').value;
+            if (isNaN(rawAmt) || rawAmt <= 0 || !desc) return;
+
+            const isCash = paymentMethod === 'Cash';
+            const detectedApp = isCash
+                ? 'Campus / Local'
+                : (selectedApp === 'Auto' ? parseAppFromNarration(desc).appBrand : selectedApp);
+
+            const newId = 'e' + Date.now();
+            lastAddedExpenseId = newId;
+            appState.expenses.unshift({
+                id: newId,
+                appBrand: detectedApp,
+                paymentMethod,
+                detectionMethod: isCash ? 'Cash Wallet' : 'Manual Entry',
+                desc,
+                rawMerchant: isCash ? 'Cash Wallet' : 'Manual Entry',
+                source: isCash ? 'Cash' : 'Manual',
+                amount: toBaseINR(rawAmt),
+                category,
+                day: `Day ${appState.currentDay}`
+            });
+
+            document.getElementById('exp-amount').value = '';
+            document.getElementById('exp-desc').value = '';
+            document.getElementById('exp-pay-method').value = 'Bank';
+            document.getElementById('exp-app').value = 'Auto';
+            recalculateAll(false);
+            playUiTone('add');
+            showToast(`Added ${formatMoney(toBaseINR(rawAmt))} (${paymentMethod}) for ${desc}`);
+        }
+
+        function removeExpense(id) {
+            appState.expenses = appState.expenses.filter(e => e.id !== id);
+            recalculateAll(false);
+            playUiTone('delete');
+            showToast('Removed expense');
+        }
+
+        function renderExpensesAndCategories(metrics) {
+            document.getElementById('category-top-culprit').textContent =
+                metrics.topCategoryAmount > 0 ? `Top: ${metrics.topCategory} (${formatMoney(metrics.topCategoryAmount)})` : 'No spending yet';
+
+            // Render interactive category filter pills
+            const filterCats = ['All', 'Food & Coffee', 'Late-Night Delivery', 'Social & Outings', 'Books & Essentials'];
+            const filterPillsEl = document.getElementById('category-filter-pills');
+            if (filterPillsEl) {
+                filterPillsEl.innerHTML = filterCats.map(cat => {
+                    const active = (appState.selectedCategoryFilter || 'All') === cat;
+                    const label = cat === 'All' ? 'All' : cat.split('&')[0].replace('Late-Night ', '');
+                    return `
+                        <button type="button" onclick="setCategoryFilter('${cat}')"
+                            class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-colors ${active ? 'bg-espresso-900 text-alabaster shadow-warm-sm' : 'bg-white/80 hover:bg-sand text-espresso-700 border border-stonewarm/70'}">
+                            ${label}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const catContainer = document.getElementById('category-breakdown');
+            catContainer.innerHTML = Object.entries(metrics.categoryTotals).map(([cat, amt]) => {
+                const shortName = cat.split('&')[0].replace('Late-Night ', '');
+                const isSelected = appState.selectedCategoryFilter === cat;
+                return `
+                    <div onclick="setCategoryFilter('${isSelected ? 'All' : cat}')" title="Click to filter by ${cat}"
+                        class="cursor-pointer px-3 py-2 rounded-full border transition-all text-center ${isSelected ? 'bg-sand border-terracotta-500 ring-1 ring-terracotta-500' : 'bg-white/90 hover:bg-sand/60 border-stonewarm'}">
+                        <p class="text-[10px] font-medium text-espresso-500 truncate">${shortName}</p>
+                        <p class="text-xs font-extrabold text-espresso-900 tabular-nums">${formatMoney(amt)}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const listContainer = document.getElementById('transactions-list');
+            const filterStrip = document.getElementById('active-filter-strip');
+            const filterNameEl = document.getElementById('active-filter-name');
+
+            const query = (appState.searchQuery || '').trim().toLowerCase();
+            const catFilter = appState.selectedCategoryFilter || 'All';
+
+            const visibleExpenses = appState.expenses.filter(e => {
+                if (appState.selectedAppFilter && (e.appBrand || 'Campus / Local') !== appState.selectedAppFilter) return false;
+                if (catFilter !== 'All' && e.category !== catFilter) return false;
+                if (query && !e.desc.toLowerCase().includes(query) && !(e.appBrand || '').toLowerCase().includes(query) && !e.category.toLowerCase().includes(query)) return false;
+                return true;
+            });
+
+            if (appState.selectedAppFilter) {
+                filterStrip.classList.remove('hidden');
+                filterNameEl.textContent = appState.selectedAppFilter;
+            } else {
+                filterStrip.classList.add('hidden');
+            }
+
+            if (visibleExpenses.length === 0) {
+                listContainer.innerHTML = `<p class="text-center text-xs text-espresso-400 py-8">No matching expenses found.</p>`;
+                return;
+            }
+
+            const allCategories = ['Food & Coffee', 'Late-Night Delivery', 'Social & Outings', 'Books & Essentials', 'Split Bills'];
+            const showTechnical = uiDisclosure.receiptDetailsOpen;
+
+            // Open Borderless Timeline Rows with Continuous Vertical Track & Circular Medallions
+            listContainer.innerHTML = visibleExpenses.map(exp => {
+                const style = categoryStyles[exp.category] || categoryStyles['Food & Coffee'];
+                const appBrand = exp.appBrand || 'Campus / Local';
+                const appMeta = appBrandMeta[appBrand] || appBrandMeta['Campus / Local'];
+                const isCash = exp.paymentMethod === 'Cash';
+                const isSplitNetted = exp.source === 'Split-Netted' && exp.grossAmount;
+                const canSplitNow = !isSplitNetted && !isCash && exp.amount >= 500;
+                const isNewlyAdded = exp.id === lastAddedExpenseId;
+
+                return `
+                    <div class="${isNewlyAdded ? 'tx-enter' : ''} py-[18px] px-3 hover:bg-white/75 rounded-2xl border-b border-stonewarm/50 last:border-b-0 transition-colors relative">
+                        <div class="tx-row flex items-start justify-between gap-4">
+                            <div class="flex items-start gap-4 min-w-0">
+                                <!-- Circular Medallion Anchored on Vertical Timeline Track -->
+                                <div class="w-10 h-10 rounded-full ${style.color} shadow-warm-sm flex items-center justify-center shrink-0 mt-0.5 relative z-10 ring-4 ring-[#FFFDFB]">
+                                    <i data-lucide="${style.icon}" class="w-4 h-4"></i>
+                                </div>
+                                <div class="min-w-0 space-y-2">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        ${isCash ? `
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border bg-sage-50 text-sage-700 border-sage-200 inline-flex items-center gap-1">
+                                                <i data-lucide="banknote" class="w-3 h-3"></i> Cash
+                                            </span>
+                                        ` : `
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border bg-espresso-900 text-alabaster border-espresso-800 inline-flex items-center gap-1">
+                                                <i data-lucide="landmark" class="w-3 h-3 text-terracotta-400"></i> Bank
+                                            </span>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${appMeta.badge}">${appBrand}</span>
+                                        `}
+                                        <p class="text-sm font-bold text-espresso-900 truncate">${exp.desc}</p>
+                                    </div>
+                                    ${showTechnical && exp.rawMerchant && exp.rawMerchant !== 'Manual Entry' ? `
+                                        <p class="text-[10px] font-mono text-espresso-500 truncate">${exp.rawMerchant}</p>
+                                    ` : ''}
+                                    ${isSplitNetted ? `
+                                        <p class="text-[11px] font-semibold text-sage-600 flex items-center gap-1">
+                                            <i data-lucide="check-circle-2" class="w-3 h-3"></i> ${exp.splitNote}
+                                        </p>
+                                    ` : ''}
+                                    <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
+                                        <select onchange="updateExpensePaymentMethod('${exp.id}', this.value)" aria-label="Change payment mode"
+                                            class="text-[11px] font-bold rounded-full px-3 py-1 border cursor-pointer focus:outline-none focus:ring-1 focus:ring-terracotta-500 ${isCash ? 'bg-sage-50 text-sage-700 border-sage-200' : 'bg-white text-espresso-900 border-stonewarm'}">
+                                            <option value="Bank" ${!isCash ? 'selected' : ''}>Paid via Bank</option>
+                                            <option value="Cash" ${isCash ? 'selected' : ''}>Paid via Cash</option>
+                                        </select>
+                                        <select onchange="updateExpenseCategory('${exp.id}', this.value)" aria-label="Change category"
+                                            class="text-[11px] font-semibold bg-white/90 text-espresso-700 border border-stonewarm rounded-full px-3 py-1 focus:outline-none focus:ring-1 focus:ring-terracotta-500 cursor-pointer">
+                                            ${allCategories.map(cat => `<option value="${cat}" ${cat === exp.category ? 'selected' : ''}>${cat}</option>`).join('')}
+                                        </select>
+                                        <span class="text-[11px] font-semibold text-espresso-500">• ${exp.day}</span>
+                                        ${canSplitNow ? `
+                                            <button onclick="applySplitNettingToExpense('${exp.id}', 3)"
+                                                class="text-[11px] font-bold text-terracotta-600 hover:text-terracotta-700 underline underline-offset-2">
+                                                Split with Friends
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tx-actions flex items-center gap-3.5 shrink-0 ml-2">
+                                <div class="text-right">
+                                    ${isSplitNetted ? `
+                                        <span class="block text-[11px] line-through text-espresso-400 tabular-nums">${formatMoney(exp.grossAmount)}</span>
+                                        <span class="text-sm font-extrabold text-sage-600 tabular-nums">${formatMoney(exp.amount)} <span class="text-[10px] font-bold">net</span></span>
+                                    ` : `
+                                        <span class="text-base font-extrabold text-espresso-900 tabular-nums">${formatMoney(exp.amount)}</span>
+                                    `}
+                                </div>
+                                <button onclick="removeExpense('${exp.id}')" class="text-espresso-400 hover:text-terracotta-600 p-2 rounded-full hover:bg-terracotta-50 transition-colors" title="Delete">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            refreshIcons();
+        }
+
+        function updateRunwayChart(metrics) {
+            const canvas = document.getElementById('runwayChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            const ctx = canvas.getContext('2d');
+            const labels = [];
+            const plannedSeries = [];
+            const projectedSeries = [];
+
+            const startPool = metrics.monthlySpendableBudget;
+            for (let d = 0; d <= DAYS_IN_MONTH; d += 3) {
+                labels.push(d === 0 ? 'Day 1' : `Day ${d}`);
+                const plannedLeft = Math.max(0, startPool - (d * metrics.plannedDailyAllowance));
+                plannedSeries.push(fromBaseINR(plannedLeft));
+
+                if (d <= metrics.currentDay) {
+                    const actualLeft = Math.max(0, startPool - (d * metrics.currentDailyAvg));
+                    projectedSeries.push(fromBaseINR(actualLeft));
+                } else {
+                    const daysAhead = d - metrics.currentDay;
+                    const projectedLeft = Math.max(0, metrics.remainingThisMonth - (daysAhead * metrics.currentDailyAvg));
+                    projectedSeries.push(fromBaseINR(projectedLeft));
+                }
+            }
+
+            const symbol = appState.currency === 'INR' ? '₹' : '$';
+            if (runwayChartInstance) runwayChartInstance.destroy();
+
+            const plannedGradient = ctx.createLinearGradient(0, 0, 0, 210);
+            plannedGradient.addColorStop(0, 'rgba(5, 150, 105, 0.24)');
+            plannedGradient.addColorStop(1, 'rgba(16, 185, 129, 0.01)');
+
+            const actualGradient = ctx.createLinearGradient(0, 0, 0, 210);
+            actualGradient.addColorStop(0, 'rgba(225, 29, 72, 0.28)');
+            actualGradient.addColorStop(0.55, 'rgba(244, 63, 94, 0.14)');
+            actualGradient.addColorStop(1, 'rgba(245, 158, 11, 0.01)');
+
+            runwayChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Planned Monthly Pace',
+                            data: plannedSeries,
+                            borderColor: '#059669',
+                            backgroundColor: plannedGradient,
+                            borderWidth: 2.5,
+                            borderDash: [5, 5],
+                            pointRadius: 2.5,
+                            tension: 0.24,
+                            fill: true
+                        },
+                        {
+                            label: 'Current Spending Pace',
+                            data: projectedSeries,
+                            borderColor: '#E11D48',
+                            backgroundColor: actualGradient,
+                            borderWidth: 3,
+                            pointRadius: 3.5,
+                            pointBackgroundColor: '#F59E0B',
+                            tension: 0.24,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#2B0B1E',
+                            titleColor: '#FFFDFB',
+                            bodyColor: '#F3DCE0',
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: ctxItem => `${ctxItem.dataset.label}: ${symbol}${ctxItem.parsed.y.toLocaleString()}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#7D5A68', font: { size: 11, weight: '600' } } },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(243, 220, 224, 0.75)' },
+                            ticks: {
+                                color: '#7D5A68',
+                                font: { size: 11, weight: '600' },
+                                callback: v => symbol + (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v)
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // 7. FLOATING AI COACH & CHIPS
+        // ==========================================
+        function renderQuickChips() {
+            const tripAmt = appState.currency === 'INR' ? '₹2,500' : '$30';
+            const chips = [
+                `Will my money last till the 30th?`,
+                `Where am I spending the most?`,
+                `Can I afford a ${tripAmt} outing?`
+            ];
+            const container = document.getElementById('quick-chips');
+            container.innerHTML = chips.map(text => `
+                <button type="button" onclick="triggerQuickPrompt('${text.replace(/'/g, "\\'")}')"
+                    class="px-2.5 py-1 rounded-xl bg-espresso-800 hover:bg-espresso-700 text-alabaster border border-espresso-700 text-[11px] font-medium transition-colors text-left">
+                    ${text}
+                </button>
+            `).join('');
+        }
+
+        function triggerQuickPrompt(promptText) {
+            toggleAiCoachPopover(true);
+            const input = document.getElementById('chat-input');
+            if (input) {
+                input.value = promptText;
+                handleChatSubmit(new Event('submit'));
+            }
+        }
+
+        function toggleAiCoachPopover(forceState) {
+            const popover = document.getElementById('ai-coach-popover');
+            const chevron = document.getElementById('ai-coach-pill-chevron');
+            if (!popover) return;
+
+            const shouldOpen = typeof forceState === 'boolean'
+                ? forceState
+                : popover.classList.contains('hidden');
+
+            if (shouldOpen) {
+                popover.classList.remove('hidden');
+                if (chevron) chevron.style.transform = 'rotate(180deg)';
+                const input = document.getElementById('chat-input');
+                if (input) setTimeout(() => input.focus(), 100);
+            } else {
+                popover.classList.add('hidden');
+                if (chevron) chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function appendChatMessage(sender, htmlContent) {
+            const feed = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+
+            if (sender === 'user') {
+                wrapper.className = 'flex items-start justify-end gap-2';
+                wrapper.innerHTML = `
+                    <div class="bg-terracotta-500 text-white rounded-2xl rounded-tr-none px-3.5 py-2 text-xs sm:text-sm font-medium max-w-[82%] shadow-sm">
+                        ${escapeHtml(htmlContent)}
+                    </div>
+                `;
+            } else {
+                wrapper.className = 'flex items-start gap-2.5';
+                wrapper.innerHTML = `
+                    <div class="w-7 h-7 rounded-xl bg-terracotta-500/20 text-terracotta-400 border border-terracotta-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="bg-espresso-800/90 border border-espresso-700/70 rounded-2xl rounded-tl-none p-3 text-xs sm:text-sm leading-relaxed text-alabaster/95 max-w-[88%] space-y-2">
+                        ${htmlContent}
+                    </div>
+                `;
+            }
+
+            feed.appendChild(wrapper);
+            refreshIcons();
+            feed.scrollTop = feed.scrollHeight;
+            return wrapper;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 800;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return await response.json();
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        function generateDeterministicAdvice(question, metrics) {
+            const q = question.toLowerCase();
+
+            if (q.includes('cash') || q.includes('wallet')) {
+                const topCash = metrics.cashBreakdownList[0];
+                return `
+                    <p>You have <strong class="text-sage-400">${formatMoney(metrics.cashInHand)}</strong> cash left out of <strong class="text-white">${formatMoney(metrics.startingCash)}</strong> (${formatMoney(metrics.cashSpent)} spent in cash).</p>
+                    <ul class="list-disc pl-4 space-y-1 text-xs text-espresso-400">
+                        ${topCash ? `<li>Most of your cash went to <strong class="text-alabaster">${topCash.category}</strong> (${formatMoney(topCash.amount)}).</li>` : `<li>You haven't logged any cash expenses yet this month.</li>`}
+                        <li>Update the <strong class="text-alabaster">Cash Held</strong> box anytime in the Cash Wallet tab.</li>
+                    </ul>
+                `;
+            }
+
+            if (q.includes('app') || q.includes('most') || q.includes('swiggy') || q.includes('zomato') || q.includes('amazon') || q.includes('zepto')) {
+                const top = metrics.topApp;
+                const runnerUp = metrics.appLeaderboardList[1];
+                const share = metrics.spentThisMonth > 0 ? Math.round((top.amount / metrics.spentThisMonth) * 100) : 0;
+                return `
+                    <p><strong class="text-white">${top.brand}</strong> is your biggest expense this month at <strong class="text-terracotta-400">${formatMoney(top.amount)}</strong> (${share}% of your monthly spending across ${top.count} orders).</p>
+                    <ul class="list-disc pl-4 space-y-1 text-xs text-espresso-400">
+                        ${runnerUp ? `<li>Second highest is <strong class="text-alabaster">${runnerUp.brand}</strong> at ${formatMoney(runnerUp.amount)}.</li>` : ''}
+                        <li>Skipping 1–2 <strong class="text-alabaster">${top.brand}</strong> orders frees up ~${formatMoney(top.amount / Math.max(1, top.count))} for the rest of the month.</li>
+                    </ul>
+                `;
+            }
+
+            if (q.includes('trip') || q.includes('afford') || q.includes('outing') || q.includes('buy')) {
+                const numMatch = question.replace(/,/g, '').match(/(\d+(\.\d+)?)/);
+                const rawCost = numMatch ? parseFloat(numMatch[1]) : (appState.currency === 'INR' ? 2500 : 30);
+                const costINR = toBaseINR(rawCost);
+                const newDailyLimit = Math.max(0, (metrics.remainingThisMonth - costINR) / metrics.daysLeftInMonth);
+
+                const verdict = costINR <= metrics.remainingThisMonth * 0.45
+                    ? `<span class="text-sage-400 font-bold">Yes—easily doable!</span>`
+                    : `<span class="text-ochre-500 font-bold">Tight squeeze—trim daily spending.</span>`;
+
+                return `
+                    <p>${verdict} A <strong class="text-white">${formatMoney(costINR)}</strong> outing leaves <strong class="text-white">${formatMoney(Math.max(0, metrics.remainingThisMonth - costINR))}</strong> for the remaining ${metrics.daysLeftInMonth} days.</p>
+                    <ul class="list-disc pl-4 space-y-1 text-xs text-espresso-400">
+                        <li>Your daily limit would adjust from <strong class="text-alabaster">${formatMoney(metrics.safeDailyRemaining)}/day</strong> to <strong class="text-alabaster">${formatMoney(newDailyLimit)}/day</strong>.</li>
+                        <li>Your <strong class="text-sage-400">${formatMoney(metrics.monthlySavingsTarget)}</strong> savings goal remains untouched.</li>
+                    </ul>
+                `;
+            }
+
+            const statusLine = metrics.projectedEndOfMonthDay >= DAYS_IN_MONTH
+                ? `You're on track to finish all <strong class="text-sage-400">30 days</strong> with <strong class="text-white">${formatMoney(metrics.safeDailyRemaining)}/day</strong> available.`
+                : `At <strong class="text-terracotta-400">${formatMoney(metrics.currentDailyAvg)}/day</strong>, your spendable budget runs out around <strong class="text-white">Day ${metrics.projectedEndOfMonthDay.toFixed(1)}</strong>.`;
+
+            return `
+                <p>${statusLine}</p>
+                <ul class="list-disc pl-4 space-y-1 text-xs text-espresso-400">
+                    <li><strong class="text-alabaster">Safe to Spend Left:</strong> ${formatMoney(metrics.remainingThisMonth)} across ${metrics.daysLeftInMonth} days.</li>
+                    <li><strong class="text-alabaster">Target Daily Cap:</strong> Keep daily spending under <strong class="text-white">${formatMoney(metrics.safeDailyRemaining)}/day</strong> through the 30th.</li>
+                </ul>
+            `;
+        }
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('chat-input');
+            const question = inputEl.value.trim();
+            if (!question) return;
+
+            inputEl.value = '';
+            appendChatMessage('user', question);
+
+            const typingWrapper = appendChatMessage('ai', `
+                <div class="flex items-center gap-1.5 py-0.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-terracotta-400 typing-dot"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-terracotta-400 typing-dot" style="animation-delay: 0.2s"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-terracotta-400 typing-dot" style="animation-delay: 0.4s"></span>
+                    <span class="text-xs text-espresso-400 ml-1">Checking your monthly plan...</span>
+                </div>
+            `);
+
+            const metrics = calculateMetrics();
+            const ledgerContext = `
+                Currency: ${appState.currency}
+                Month Day: Day ${metrics.currentDay} of 30 (${metrics.daysLeftInMonth} days remaining)
+                Monthly Income: ${formatMoney(metrics.monthlyIncome)}
+                Fixed Monthly Bills: ${formatMoney(metrics.totalFixedMonthly)}
+                Monthly Savings Goal: ${formatMoney(metrics.monthlySavingsTarget)} (${appState.savingsPercent}%)
+                Monthly Spendable Budget: ${formatMoney(metrics.monthlySpendableBudget)}
+                Spent So Far This Month: ${formatMoney(metrics.spentThisMonth)} (Bank: ${formatMoney(metrics.bankSpent)}, Cash: ${formatMoney(metrics.cashSpent)})
+                Safe to Spend Left: ${formatMoney(metrics.remainingThisMonth)} (${formatMoney(metrics.safeDailyRemaining)}/day)
+                Cash in Hand: ${formatMoney(metrics.cashInHand)} left out of ${formatMoney(metrics.startingCash)} (${formatMoney(metrics.cashSpent)} spent in cash)
+                Top App: ${metrics.topApp.brand} (${formatMoney(metrics.topApp.amount)})
+                Top Category: ${metrics.topCategory} (${formatMoney(metrics.topCategoryAmount)})
+            `;
+
+            const systemPrompt = `You are CampusFlow AI, a friendly, concise personal finance coach for everyday monthly budgeting. Use the exact live monthly budget figures provided. Keep responses brief (2-3 short sentences or 2 bullet points) using HTML <strong class="text-white"> and <ul class="list-disc pl-4 space-y-1 text-xs text-espresso-400"><li> tags.`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const result = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Live Monthly Budget:\n${ledgerContext}\n\nQuestion: ${question}` }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                }, 2);
+
+                const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (aiText) {
+                    const formattedHtml = aiText
+                        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')
+                        .replace(/\n\n/g, '</p><p>')
+                        .replace(/\n/g, '<br>');
+                    typingWrapper.querySelector('div:last-child').innerHTML = `<p>${formattedHtml}</p>`;
+                } else {
+                    throw new Error('Empty response');
+                }
+            } catch (_) {
+                typingWrapper.querySelector('div:last-child').innerHTML = generateDeterministicAdvice(question, metrics);
+            }
+
+            const feed = document.getElementById('chat-messages');
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        // ==========================================
+        // 8. TOAST & INITIALIZATION
+        // ==========================================
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function resetDemoData() {
+            if (autoStreamTimer) {
+                clearInterval(autoStreamTimer);
+                autoStreamTimer = null;
+                document.getElementById('auto-stream-label').textContent = 'Auto-Stream: Off';
+                document.getElementById('stream-live-badge').classList.add('hidden');
+            }
+            localStorage.removeItem(STORAGE_KEY);
+            appState = cloneDefaultState();
+            document.getElementById('input-monthly-income').value = appState.monthlyIncome;
+            document.getElementById('input-starting-cash').value = appState.startingCash;
+            document.getElementById('card-starting-cash').value = appState.startingCash;
+            document.getElementById('input-current-day').value = appState.currentDay;
+            document.getElementById('input-buffer').value = appState.savingsPercent;
+            document.getElementById('toggle-feed-upi').checked = true;
+            document.getElementById('toggle-feed-card').checked = true;
+            document.getElementById('toggle-auto-cat').checked = true;
+            document.getElementById('toggle-split-netting').checked = true;
+            updateSyncConfig();
+            setCurrency('INR');
+            setDetailMode('simple');
+            switchStudioTab('cash');
+            showToast('Monthly budget reset to sample profile');
+        }
+
+        let appInitialized = false;
+        function initializeCampusFlow() {
+            if (appInitialized) return;
+            appInitialized = true;
+
+            document.getElementById('input-monthly-income').value = fromBaseINR(appState.monthlyIncome);
+            document.getElementById('input-starting-cash').value = fromBaseINR(appState.startingCash || 0);
+            document.getElementById('card-starting-cash').value = fromBaseINR(appState.startingCash || 0);
+            document.getElementById('input-current-day').value = appState.currentDay;
+            document.getElementById('input-buffer').value = appState.savingsPercent;
+
+            updateSoundIcon();
+            renderOneTapChips();
+            updateWhatIfSliderBounds();
+            refreshIcons();
+            renderQuickChips();
+            setDetailMode(appState.detailMode || 'simple');
+            switchStudioTab('cash');
+        }
+
+        document.addEventListener('DOMContentLoaded', initializeCampusFlow);
+        window.addEventListener('load', initializeCampusFlow);
+    </script>
+</body>
+</html>
